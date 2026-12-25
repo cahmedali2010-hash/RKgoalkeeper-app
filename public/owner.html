@@ -218,16 +218,26 @@
           <div class="md:col-span-3">
             <input id="newMediaTitle" type="text" required placeholder="عنوان البطاقة" class="input-field" />
           </div>
-          <div class="md:col-span-4">
-            <input id="newMediaUrl" type="text" required placeholder="رابط الصورة أو الفيديو (URL)" class="input-field" />
+          <div class="md:col-span-4 flex items-center gap-2">
+            <input id="newMediaUrl" type="text" required placeholder="رابط الصورة أو الفيديو (URL)" class="input-field flex-1" />
+            <input id="newMediaFileInput" type="file" accept="image/*,video/*" class="hidden" onchange="handleLocalMediaSelect(event)" />
+            <button
+              type="button"
+              onclick="document.getElementById('newMediaFileInput').click()"
+              title="رفع صورة أو فيديو من الجهاز"
+              class="shrink-0 h-[42px] px-3 rounded-xl bg-blue-500/20 border border-blue-400/35 text-blue-200 hover:bg-blue-500/35 hover:text-white flex items-center justify-center transition-colors"
+            >
+              <i data-lucide="upload" class="w-4 h-4"></i>
+            </button>
           </div>
           <div class="md:col-span-3">
             <button type="submit" class="btn-glow w-full h-full py-2.5 rounded-xl text-xs font-black text-white">
               + إضافة للمعرض
             </button>
           </div>
-          <div class="md:col-span-12">
-            <input id="newMediaDesc" type="text" placeholder="وصف مختصر أسفل الصورة أو الفيديو" class="input-field" />
+          <div class="md:col-span-12 flex flex-col sm:flex-row gap-2">
+            <input id="newMediaDesc" type="text" placeholder="وصف مختصر أسفل الصورة أو الفيديو" class="input-field flex-1" />
+            <span id="selectedFileHint" class="hidden text-[11px] text-emerald-300 font-bold self-center px-2"></span>
           </div>
         </form>
 
@@ -634,8 +644,47 @@
         desc: document.getElementById('newMediaDesc').value.trim(),
       });
       event.target.reset();
+      const hint = document.getElementById('selectedFileHint');
+      if (hint) {
+        hint.textContent = '';
+        hint.classList.add('hidden');
+      }
       saveLandingContent();
       renderMediaList();
+    }
+
+    function handleLocalMediaSelect(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+
+      const isVideo = file.type.startsWith('video/');
+      document.getElementById('newMediaType').value = isVideo ? 'video' : 'image';
+
+      const hint = document.getElementById('selectedFileHint');
+      const urlInput = document.getElementById('newMediaUrl');
+
+      // قراءة الملف كرابط بيانات ليظهر ويشتغل فوراً في المعرض
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          urlInput.value = reader.result;
+          if (hint) {
+            hint.textContent = `تم اختيار: ${file.name}`;
+            hint.classList.remove('hidden');
+          }
+          showToast(isVideo ? 'تم تحميل الفيديو من جهازك — اضغط إضافة للمعرض' : 'تم تحميل الصورة من جهازك — اضغط إضافة للمعرض');
+        } catch (_) {
+          showToast('حجم الملف كبير على الحفظ المحلي، يفضل استخدام رابط يوتيوب أو فيديو مباشر.', 'error');
+        }
+      };
+      reader.onerror = () => {
+        showToast('تعذر قراءة الملف من الجهاز.', 'error');
+      };
+
+      if (file.size > 4.5 * 1024 * 1024) {
+        showToast('تنبيه: الملف أكبر من 4.5MB وقد لا يُحفظ في المتصفح. يفضل رفعه على YouTube أو رابط مباشر.', 'error');
+      }
+      reader.readAsDataURL(file);
     }
 
     function deleteMediaItem(index) {
