@@ -363,8 +363,12 @@
     }
 
     function goToAuthPage() {
-      // يفتح صفحة تسجيل الدخول واختيار الفئة مباشرة من المجلد الرئيسي (مضمون 100% على GitHub Pages)
-      window.location.href = './auth-category.html';
+      // يحدد مسار المستودع على GitHub Pages تلقائياً، ويرجع للمسار النسبي في المعاينة المحلية
+      const basePath = window.location.pathname.includes('/RKgoalkeeper-app/')
+        ? '/RKgoalkeeper-app/'
+        : './';
+      const targetUrl = `${basePath}auth-category.html`.replace('//auth-category.html', '/auth-category.html');
+      window.location.href = targetUrl;
     }
 
     window.addEventListener('DOMContentLoaded', () => {
