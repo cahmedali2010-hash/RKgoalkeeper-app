@@ -41,7 +41,6 @@
   </script>
 
   <style>
-    /* إعدادات الخلفية والخط العام */
     body {
       font-family: 'Cairo', sans-serif;
       background-color: #060B17;
@@ -54,7 +53,6 @@
         radial-gradient(circle at 50% 50%, rgba(30, 58, 138, 0.12) 0%, transparent 60%);
     }
 
-    /* الكروت الزجاجية */
     .glass-card {
       background: rgba(13, 21, 44, 0.68);
       backdrop-filter: blur(18px);
@@ -64,7 +62,6 @@
       border-radius: 22px;
     }
 
-    /* الأزرار المتوهجة */
     .btn-glow {
       background: linear-gradient(135deg, #3B82F6 0%, #2563EB 55%, #4F46E5 100%);
       box-shadow: 0 0 22px rgba(59, 130, 246, 0.45);
@@ -75,7 +72,6 @@
       transform: translateY(-1px);
     }
 
-    /* كارت اختيار الفئة */
     .category-card {
       background: rgba(10, 17, 36, 0.75);
       border: 1.5px solid rgba(99, 132, 255, 0.18);
@@ -91,7 +87,6 @@
       box-shadow: 0 0 24px rgba(59, 130, 246, 0.35);
     }
 
-    /* هالة الإضاءة الخلفية */
     .ambient-orb {
       position: fixed;
       border-radius: 9999px;
@@ -128,10 +123,10 @@
           </div>
 
           <a
-            href="./index.html"
+            href="./landing.html"
             class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-[#0A1124] border border-blue-500/25 text-blue-300 hover:text-white transition-colors"
           >
-            ← الصفحة الرئيسية
+            ← البوابة الرئيسية
           </a>
         </div>
 
@@ -247,36 +242,36 @@
               <span class="text-[11px] text-blue-300">مطلوب للمتابعة</span>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <button
-              type="button"
-              id="categoryMen"
-              onclick="selectCategory('men')"
-              class="category-card selected rounded-2xl p-4 text-right flex items-center gap-3.5"
-            >
-              <div class="w-11 h-11 rounded-xl bg-blue-500/20 border border-blue-400/30 flex items-center justify-center text-blue-300 shrink-0">
-                <i data-lucide="shield" class="w-5 h-5"></i>
-              </div>
-              <div>
-                <p class="text-sm font-black text-white">رجالي</p>
-                <p class="text-[11px] text-[#8B9EC0]">حراس المرمى الرجال</p>
-              </div>
-            </button>
+              <button
+                type="button"
+                id="categoryMen"
+                onclick="selectCategory('men')"
+                class="category-card selected rounded-2xl p-4 text-right flex items-center gap-3.5"
+              >
+                <div class="w-11 h-11 rounded-xl bg-blue-500/20 border border-blue-400/30 flex items-center justify-center text-blue-300 shrink-0">
+                  <i data-lucide="shield" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <p class="text-sm font-black text-white">رجالي</p>
+                  <p class="text-[11px] text-[#8B9EC0]">حراس المرمى الرجال</p>
+                </div>
+              </button>
 
-            <button
-              type="button"
-              id="categoryWomen"
-              onclick="selectCategory('women')"
-              class="category-card rounded-2xl p-4 text-right flex items-center gap-3.5"
-            >
-              <div class="w-11 h-11 rounded-xl bg-pink-500/15 border border-pink-400/30 flex items-center justify-center text-pink-300 shrink-0">
-                <i data-lucide="sparkles" class="w-5 h-5"></i>
-              </div>
-              <div>
-                <p class="text-sm font-black text-white">نسائي</p>
-                <p class="text-[11px] text-[#8B9EC0]">حارسات المرمى السيدات</p>
-              </div>
-            </button>
-          </div>
+              <button
+                type="button"
+                id="categoryWomen"
+                onclick="selectCategory('women')"
+                class="category-card rounded-2xl p-4 text-right flex items-center gap-3.5"
+              >
+                <div class="w-11 h-11 rounded-xl bg-pink-500/15 border border-pink-400/30 flex items-center justify-center text-pink-300 shrink-0">
+                  <i data-lucide="sparkles" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <p class="text-sm font-black text-white">نسائي</p>
+                  <p class="text-[11px] text-[#8B9EC0]">حارسات المرمى السيدات</p>
+                </div>
+              </button>
+            </div>
           </div>
 
           <!-- زر الإرسال -->
@@ -302,11 +297,9 @@
   </main>
 
   <script>
-    // حالة الصفحة الحالية
-    let authMode = 'login'; // 'login' | 'register'
-    let selectedCategory = 'men'; // 'men' | 'women'
+    let authMode = 'login';
+    let selectedCategory = 'men';
 
-    // عرض إشعار بسيط بدون استخدام alert
     function showToast(message, type = 'success') {
       const container = document.getElementById('toastContainer');
       const toast = document.createElement('div');
@@ -323,7 +316,6 @@
       }, 2600);
     }
 
-    // التبديل بين تسجيل الدخول وإنشاء حساب
     function setAuthMode(mode) {
       authMode = mode;
       const tabLogin = document.getElementById('tabLogin');
@@ -345,7 +337,6 @@
       updateSubmitButtonLabel();
     }
 
-    // اختيار الفئة (رجالي / نسائي)
     function selectCategory(category) {
       selectedCategory = category;
       const menCard = document.getElementById('categoryMen');
@@ -384,7 +375,6 @@
       lucide.createIcons();
     }
 
-    // حفظ بيانات الدخول والفئة مع نظام موافقة المالك
     function handleAuthSubmit(event) {
       event.preventDefault();
       try {
@@ -429,7 +419,6 @@
           return;
         }
 
-        // وضع تسجيل الدخول: يسمح فقط للحسابات المعتمدة من المالك
         if (!found) {
           showToast('هذا الحساب غير مسجل. أنشئ حساباً أولاً وانتظر موافقة المالك.', 'error');
           return;
@@ -478,7 +467,6 @@
       showToast('تم مسح الجلسة المحفوظة.');
     }
 
-    // استرجاع الجلسة المحفوظة عند الفتح
     window.addEventListener('DOMContentLoaded', () => {
       lucide.createIcons();
       try {
