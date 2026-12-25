@@ -131,7 +131,7 @@
             href="./index.html"
             class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-[#0A1124] border border-blue-500/25 text-blue-300 hover:text-white transition-colors"
           >
-            ← الرئيسية
+            ← الصفحة الرئيسية
           </a>
         </div>
 
@@ -247,36 +247,36 @@
               <span class="text-[11px] text-blue-300">مطلوب للمتابعة</span>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <button
-                type="button"
-                id="categoryMen"
-                onclick="selectCategory('men')"
-                class="category-card selected rounded-2xl p-4 text-right flex items-center gap-3.5"
-              >
-                <div class="w-11 h-11 rounded-xl bg-blue-500/20 border border-blue-400/35 text-blue-300 flex items-center justify-center shrink-0">
-                  <i data-lucide="shield" class="w-5 h-5"></i>
-                </div>
-                <div>
-                  <p class="text-sm font-black text-white">رجالي</p>
-                  <p class="text-[11px] text-[#8B9EC0]">حراس المرمى الرجال</p>
-                </div>
-              </button>
+            <button
+              type="button"
+              id="categoryMen"
+              onclick="selectCategory('men')"
+              class="category-card selected rounded-2xl p-4 text-right flex items-center gap-3.5"
+            >
+              <div class="w-11 h-11 rounded-xl bg-blue-500/20 border border-blue-400/30 flex items-center justify-center text-blue-300 shrink-0">
+                <i data-lucide="shield" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <p class="text-sm font-black text-white">رجالي</p>
+                <p class="text-[11px] text-[#8B9EC0]">حراس المرمى الرجال</p>
+              </div>
+            </button>
 
-              <button
-                type="button"
-                id="categoryWomen"
-                onclick="selectCategory('women')"
-                class="category-card rounded-2xl p-4 text-right flex items-center gap-3.5"
-              >
-                <div class="w-11 h-11 rounded-xl bg-pink-500/15 border border-pink-400/30 text-pink-300 flex items-center justify-center shrink-0">
-                  <i data-lucide="sparkles" class="w-5 h-5"></i>
-                </div>
-                <div>
-                  <p class="text-sm font-black text-white">نسائي</p>
-                  <p class="text-[11px] text-[#8B9EC0]">حارسات المرمى السيدات</p>
-                </div>
-              </button>
-            </div>
+            <button
+              type="button"
+              id="categoryWomen"
+              onclick="selectCategory('women')"
+              class="category-card rounded-2xl p-4 text-right flex items-center gap-3.5"
+            >
+              <div class="w-11 h-11 rounded-xl bg-pink-500/15 border border-pink-400/30 flex items-center justify-center text-pink-300 shrink-0">
+                <i data-lucide="sparkles" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <p class="text-sm font-black text-white">نسائي</p>
+                <p class="text-[11px] text-[#8B9EC0]">حارسات المرمى السيدات</p>
+              </div>
+            </button>
+          </div>
           </div>
 
           <!-- زر الإرسال -->
@@ -337,6 +337,53 @@
         nameWrapper.classList.add('hidden');
         fullNameInput.required = false;
       } else {
+        tabRegister.className = 'py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition-all bg-blue-600 text-white shadow-[0_0_16px_rgba(37,99,235,0.45)]';
+        tabLogin.className = 'py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition-all text-[#8B9EC0] hover:text-white';
+        nameWrapper.classList.remove('hidden');
+        fullNameInput.required = true;
+      }
+      updateSubmitButtonLabel();
+    }
+
+    // اختيار الفئة (رجالي / نسائي)
+    function selectCategory(category) {
+      selectedCategory = category;
+      const menCard = document.getElementById('categoryMen');
+      const womenCard = document.getElementById('categoryWomen');
+      const badge = document.getElementById('previewCategoryBadge');
+      const desc = document.getElementById('previewCategoryDesc');
+
+      if (category === 'men') {
+        menCard.classList.add('selected');
+        womenCard.classList.remove('selected');
+        badge.textContent = 'رجالي';
+        badge.className = 'px-3 py-1 rounded-full font-extrabold bg-blue-500/20 text-blue-300 border border-blue-400/30';
+        desc.textContent = 'إعدادات وبرامج قياس وتدريب مخصصة لفرق وحراس المرمى الرجال.';
+      } else {
+        womenCard.classList.add('selected');
+        menCard.classList.remove('selected');
+        badge.textContent = 'نسائي';
+        badge.className = 'px-3 py-1 rounded-full font-extrabold bg-rose-500/20 text-rose-200 border border-rose-400/35';
+        desc.textContent = 'إعدادات وبرامج قياس وتدريب مخصصة لفرق وحارسات المرمى السيدات.';
+      }
+      updateSubmitButtonLabel();
+    }
+
+    function updateSubmitButtonLabel() {
+      const label = document.getElementById('submitAuthText');
+      const categoryLabel = selectedCategory === 'men' ? 'الرجالي' : 'النسائي';
+      label.textContent = authMode === 'login' ? `دخول إلى فئة ${categoryLabel}` : `إنشاء حساب في فئة ${categoryLabel}`;
+    }
+
+    function togglePasswordVisibility() {
+      const input = document.getElementById('password');
+      const icon = document.getElementById('passwordEyeIcon');
+      const isHidden = input.type === 'password';
+      input.type = isHidden ? 'text' : 'password';
+      icon.setAttribute('data-lucide', isHidden ? 'eye-off' : 'eye');
+      lucide.createIcons();
+    }
+
     // حفظ بيانات الدخول والفئة مع نظام موافقة المالك
     function handleAuthSubmit(event) {
       event.preventDefault();

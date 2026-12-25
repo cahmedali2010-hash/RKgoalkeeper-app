@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>حارس برو | البوابة الرئيسية</title>
+  <title>حارس برو | الصفحة العامة لمنصة حراس المرمى</title>
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -20,7 +20,16 @@
     tailwind.config = {
       theme: {
         extend: {
-          fontFamily: { cairo: ['Cairo', 'sans-serif'] },
+          fontFamily: {
+            cairo: ['Cairo', 'sans-serif'],
+          },
+          colors: {
+            midnight: {
+              950: '#060B17',
+              900: '#0A1124',
+              850: '#0D152C',
+            },
+          },
         },
       },
     };
@@ -36,39 +45,54 @@
         radial-gradient(circle at 85% 12%, rgba(37, 99, 235, 0.22) 0%, transparent 42%),
         radial-gradient(circle at 15% 75%, rgba(79, 70, 229, 0.16) 0%, transparent 45%);
     }
+
     .glass-card {
-      background: rgba(13, 21, 44, 0.72);
+      background: rgba(13, 21, 44, 0.68);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
       border: 1px solid rgba(99, 132, 255, 0.18);
       box-shadow: 0 14px 42px rgba(2, 6, 23, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.05);
       border-radius: 22px;
     }
+
     .btn-glow {
       background: linear-gradient(135deg, #3B82F6 0%, #2563EB 55%, #4F46E5 100%);
-      box-shadow: 0 0 24px rgba(59, 130, 246, 0.45);
+      box-shadow: 0 0 24px rgba(59, 130, 246, 0.5);
       transition: all 0.25s ease;
     }
+
     .btn-glow:hover {
-      box-shadow: 0 0 32px rgba(96, 165, 250, 0.75);
+      box-shadow: 0 0 32px rgba(96, 165, 250, 0.78);
       transform: translateY(-1px);
+    }
+
+    .ambient-orb {
+      position: fixed;
+      border-radius: 9999px;
+      filter: blur(100px);
+      pointer-events: none;
+      z-index: 0;
     }
   </style>
 </head>
 <body class="relative min-h-screen flex flex-col">
 
-  <!-- إشعارات منبثقة -->
+  <!-- هالات إضاءة خلفية -->
+  <div class="ambient-orb w-96 h-96 bg-blue-600/20 -top-24 -right-20"></div>
+  <div class="ambient-orb w-80 h-80 bg-indigo-600/20 bottom-10 -left-16"></div>
+
+  <!-- إشعار نسخ -->
   <div id="toastContainer" class="fixed top-5 left-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-  <!-- الهيدر -->
-  <header class="sticky top-0 z-30 bg-[#060B17]/85 backdrop-blur-xl border-b border-blue-500/15">
+  <!-- الهيدر العلوي -->
+  <header class="sticky top-0 z-30 bg-[#060B17]/80 backdrop-blur-xl border-b border-blue-500/15">
     <div class="max-w-7xl mx-auto px-4 sm:px-8 py-4 flex items-center justify-between gap-4">
       <a href="#top" class="flex items-center gap-3">
         <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center font-black text-white text-base shadow-[0_0_20px_rgba(59,130,246,0.5)]">
           GK
         </div>
         <div>
-          <span id="siteTitleHeader" class="block text-base sm:text-lg font-black text-white leading-tight">حارس برو</span>
+          <span class="block text-base sm:text-lg font-black text-white leading-tight">حارس برو</span>
           <span class="block text-[11px] text-[#8B9EC0]">منصة حراس المرمى المتكاملة</span>
         </div>
       </a>
@@ -78,8 +102,9 @@
         <a href="#features" class="hover:text-white transition-colors">مميزات المنصة</a>
         <a href="#contact" class="hover:text-white transition-colors">التواصل وخدمة العملاء</a>
       </nav>
-      <!-- زر ابدأ الآن في الهيدر -->
-      <div class="flex items-center gap-2">
+
+      <!-- زر لوحة المالك (يظهر عند فتح وضع المالك) + زر ابدأ الآن -->
+      <div class="flex items-center gap-2 shrink-0">
         <button
           id="ownerBadgeBtn"
           type="button"
@@ -104,9 +129,9 @@
   </header>
 
   <!-- المحتوى الرئيسي -->
-  <main id="top" class="relative z-10 flex-1 max-w-7xl w-full mx-auto px-4 sm:px-8 py-10 space-y-12">
+  <main id="top" class="relative z-10 flex-1 max-w-7xl w-full mx-auto px-4 sm:px-8 py-10 space-y-14">
 
-    <!-- قسم البداية -->
+    <!-- قسم البداية (Hero) -->
     <section class="glass-card p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
       <div class="lg:col-span-7 space-y-5">
         <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold bg-blue-500/15 border border-blue-400/30 text-blue-300">
@@ -117,7 +142,7 @@
           كل ما يحتاجه حارس المرمى والمدرب في مكان واحد
         </h1>
         <p id="heroSubtitle" class="text-sm sm:text-base text-[#8B9EC0] leading-relaxed">
-          استعرض الوحدات التدريبية المصورة، مقاطع الفيديو التحليلية، برامج القياس البدني، والبوردة التكتيكية، ثم ابدأ مباشرة بإنشاء حسابك أو تسجيل دخولك.
+          استعرض الوحدات التدريبية المصورة، مقاطع الفيديو التحليلية، برامج القياس البدني، والبوردة التكتيكية، ثم ابدأ مباشرة بإنشاء حسابك أو تسجيل دخولك واختيار الفئة المناسبة.
         </p>
         <div class="flex flex-wrap items-center gap-3 pt-2">
           <button
@@ -143,18 +168,25 @@
             alt="صورة تدريبات حراس المرمى"
             class="w-full h-64 sm:h-72 object-cover"
           />
+          <div class="p-4 flex items-center justify-between text-xs bg-[#060B17]/80">
+            <span class="font-bold text-white">متابعة الأداء والمباريات</span>
+            <span class="text-blue-300 font-semibold">تحديث مستمر</span>
+          </div>
         </div>
       </div>
     </section>
 
     <!-- قسم الصور والفيديوهات -->
     <section id="gallery" class="space-y-6">
-      <div>
-        <h2 class="text-2xl font-black text-white">معرض الصور والفيديوهات</h2>
-        <p class="text-xs sm:text-sm text-[#8B9EC0] mt-1">لقطات من التمارين الميدانية ومقاطع تحليل التصديات.</p>
+      <div class="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h2 class="text-2xl font-black text-white">معرض الصور والفيديوهات</h2>
+          <p class="text-xs sm:text-sm text-[#8B9EC0] mt-1">لقطات من التمارين الميدانية ومقاطع تحليل التصديات والرد السريع.</p>
+        </div>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- بطاقة صورة 1 -->
         <article class="glass-card overflow-hidden flex flex-col">
           <img
             id="cardPhoto1"
@@ -165,39 +197,51 @@
           />
           <div class="p-5 space-y-2 flex-1">
             <h3 class="text-base font-extrabold text-white">تمارين الارتداد والقفز</h3>
-            <p class="text-xs text-[#8B9EC0]">تطوير سرعة الاستجابة في الزوايا الضيقة.</p>
+            <p class="text-xs text-[#8B9EC0] leading-relaxed">
+              تطوير سرعة الاستجابة في الزوايا الضيقة وتقوية عضلات الدفع الجانبي.
+            </p>
           </div>
         </article>
 
+        <!-- بطاقة فيديو 2 -->
         <article class="glass-card overflow-hidden flex flex-col">
-          <div class="relative h-48 bg-[#0A1124] border-b border-blue-500/15">
+          <div class="relative h-48 bg-[#0A1124] flex items-center justify-center border-b border-blue-500/15">
             <video
               id="video1"
               controls
               preload="metadata"
-              poster="https://placehold.co/600x360/0d152c/38bdf8?text=Video+1"
+              poster="https://placehold.co/600x360/0d152c/38bdf8?text=Video+Preview+%7C+Aerial+Balls"
               class="w-full h-full object-cover"
-            ></video>
+            >
+              <!-- يمكنك استبدال الرابط من لوحة المالك أو بملف محلي -->
+            </video>
           </div>
           <div class="p-5 space-y-2 flex-1">
-            <h3 class="text-base font-extrabold text-white">فيديو: الكرات العرضية</h3>
-            <p class="text-xs text-[#8B9EC0]">توقيت الخروج الصحيح والتواصل مع الدفاع.</p>
+            <h3 class="text-base font-extrabold text-white">فيديو: التعامل مع الكرات العرضية</h3>
+            <p class="text-xs text-[#8B9EC0] leading-relaxed">
+              توقيت الخروج الصحيح والتواصل مع خط الدفاع أثناء الركلات الركنية.
+            </p>
           </div>
         </article>
 
+        <!-- بطاقة فيديو 3 -->
         <article class="glass-card overflow-hidden flex flex-col">
-          <div class="relative h-48 bg-[#0A1124] border-b border-blue-500/15">
+          <div class="relative h-48 bg-[#0A1124] flex items-center justify-center border-b border-blue-500/15">
             <video
               id="video2"
               controls
               preload="metadata"
-              poster="https://placehold.co/600x360/0d152c/818cf8?text=Video+2"
+              poster="https://placehold.co/600x360/0d152c/818cf8?text=Video+Preview+%7C+1v1+Situations"
               class="w-full h-full object-cover"
-            ></video>
+            >
+              <!-- يمكنك استبدال الرابط من لوحة المالك أو بملف محلي -->
+            </video>
           </div>
           <div class="p-5 space-y-2 flex-1">
             <h3 class="text-base font-extrabold text-white">فيديو: مواجهة الانفرادات</h3>
-            <p class="text-xs text-[#8B9EC0]">تقليل زاوية التسديد وثبات القدمين.</p>
+            <p class="text-xs text-[#8B9EC0] leading-relaxed">
+              تقليل زاوية التسديد وثبات القدمين حتى لحظة قرار المهاجم.
+            </p>
           </div>
         </article>
       </div>
@@ -235,7 +279,7 @@
       </div>
     </section>
 
-    <!-- قسم التواصل وخدمة العملاء -->
+    <!-- قسم الإيميلات وأرقام التليفونات وخدمة العملاء -->
     <section id="contact" class="glass-card p-6 sm:p-8 space-y-6">
       <div class="flex flex-wrap items-center justify-between gap-3 border-b border-blue-500/15 pb-4">
         <div>
@@ -248,30 +292,37 @@
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-3 gap-5 text-xs sm:text-sm">
+        <!-- البريد الإلكتروني -->
         <div class="rounded-2xl bg-[#0A1124]/85 border border-blue-500/20 p-5 space-y-3">
           <div class="flex items-center gap-2 text-blue-300 font-bold">
             <i data-lucide="mail" class="w-4 h-4"></i>
             <span>البريد الإلكتروني</span>
           </div>
-          <p id="emailPrimary" class="text-slate-200">support@gkpro-platform.com</p>
-          <p id="emailSecondary" class="text-slate-200">cahmedali2010@gmail.com</p>
+          <div class="space-y-1.5 text-slate-200">
+            <p id="emailPrimary">support@gkpro-platform.com</p>
+            <p id="emailSecondary">cahmedali2010@gmail.com</p>
+          </div>
           <button type="button" onclick="copyText(document.getElementById('emailPrimary').textContent)" class="text-xs font-bold text-blue-400 hover:text-blue-200">
             نسخ البريد الرئيسي
           </button>
         </div>
 
+        <!-- أرقام التليفونات -->
         <div class="rounded-2xl bg-[#0A1124]/85 border border-blue-500/20 p-5 space-y-3">
           <div class="flex items-center gap-2 text-blue-300 font-bold">
             <i data-lucide="phone-call" class="w-4 h-4"></i>
             <span>أرقام التليفونات</span>
           </div>
-          <p id="phonePrimary" class="text-slate-200" dir="ltr">+20 100 000 0001</p>
-          <p id="phoneSecondary" class="text-slate-200" dir="ltr">+20 100 000 0002</p>
+          <div class="space-y-1.5 text-slate-200" dir="ltr">
+            <p id="phonePrimary" class="text-right">+20 100 000 0001</p>
+            <p id="phoneSecondary" class="text-right">+20 100 000 0002</p>
+          </div>
           <button type="button" onclick="copyText(document.getElementById('phonePrimary').textContent)" class="text-xs font-bold text-blue-400 hover:text-blue-200">
             نسخ رقم خدمة العملاء
           </button>
         </div>
 
+        <!-- مقر الدعم الفني -->
         <div class="rounded-2xl bg-[#0A1124]/85 border border-blue-500/20 p-5 space-y-3">
           <div class="flex items-center gap-2 text-blue-300 font-bold">
             <i data-lucide="headphones" class="w-4 h-4"></i>
@@ -282,6 +333,22 @@
           </p>
         </div>
       </div>
+    </section>
+
+    <!-- بانر ختامي مع زر ابدأ الآن من الأسفل -->
+    <section class="glass-card p-6 sm:p-10 flex flex-col sm:flex-row items-center justify-between gap-6">
+      <div class="space-y-1.5 text-center sm:text-right">
+        <h2 class="text-xl sm:text-2xl font-black text-white">جاهز تدخل المنصة وتختار الفئة؟</h2>
+        <p class="text-xs sm:text-sm text-[#8B9EC0]">اضغط على ابدأ الآن للانتقال إلى صفحة إنشاء الحساب أو تسجيل الدخول.</p>
+      </div>
+      <button
+        type="button"
+        onclick="goToAuthPage()"
+        class="btn-glow px-8 py-3.5 rounded-2xl text-sm font-black text-white flex items-center gap-2 shrink-0"
+      >
+        <span>ابدأ الآن</span>
+        <i data-lucide="arrow-left" class="w-4 h-4"></i>
+      </button>
     </section>
   </main>
 
@@ -435,19 +502,21 @@
 
     function applySettings() {
       const s = getSettings();
-      const h1 = document.querySelector('h1');
-      const heroImg = document.querySelector('section img');
-      const cardImgs = document.querySelectorAll('#gallery article img');
-      const videos = document.querySelectorAll('#gallery article video');
-      const contactParas = document.querySelectorAll('#contact p');
+      const h1 = document.getElementById('heroTitle');
+      const heroImg = document.getElementById('heroImage');
+      const cardImg1 = document.getElementById('cardPhoto1');
+      const v1 = document.getElementById('video1');
+      const v2 = document.getElementById('video2');
+      const emailEl = document.getElementById('emailPrimary');
+      const phoneEl = document.getElementById('phonePrimary');
 
       if (h1) h1.textContent = s.heroTitle;
       if (heroImg) heroImg.src = s.heroImage;
-      if (cardImgs[0]) cardImgs[0].src = s.cardPhoto1;
-      if (videos[0] && s.video1) { videos[0].src = s.video1; videos[0].load(); }
-      if (videos[1] && s.video2) { videos[1].src = s.video2; videos[1].load(); }
-      if (contactParas[1]) contactParas[1].textContent = s.emailPrimary;
-      if (contactParas[3]) contactParas[3].textContent = s.phonePrimary;
+      if (cardImg1) cardImg1.src = s.cardPhoto1;
+      if (v1 && s.video1) { v1.src = s.video1; v1.load(); }
+      if (v2 && s.video2) { v2.src = s.video2; v2.load(); }
+      if (emailEl) emailEl.textContent = s.emailPrimary;
+      if (phoneEl) phoneEl.textContent = s.phonePrimary;
     }
 
     function getRequests() {
