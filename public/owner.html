@@ -131,6 +131,9 @@
         <a href="./landing.html" class="px-4 py-2 rounded-xl text-xs font-bold bg-[#0A1124] border border-blue-500/25 text-blue-200 hover:text-white">
           معاينة البوابة
         </a>
+        <a href="./dashboard.html" class="px-4 py-2 rounded-xl text-xs font-bold bg-blue-600/25 border border-blue-400/40 text-blue-100 hover:bg-blue-600/40 hover:text-white transition-colors">
+          معاينة البرنامج
+        </a>
         <a href="./auth-category.html" class="px-4 py-2 rounded-xl text-xs font-bold bg-[#0A1124] border border-blue-500/25 text-blue-200 hover:text-white">
           صفحة الدخول
         </a>
@@ -154,6 +157,10 @@
       <button type="button" onclick="switchTab('settings')" id="tabBtn-settings" class="tab-btn px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold border border-blue-500/20 bg-[#0A1124]/80 text-[#8B9EC0] flex items-center gap-2 transition-all">
         <i data-lucide="settings" class="w-4 h-4"></i>
         <span>الإعدادات الكاملة</span>
+      </button>
+      <button type="button" onclick="switchTab('appAdmin')" id="tabBtn-appAdmin" class="tab-btn px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold border border-blue-500/20 bg-[#0A1124]/80 text-[#8B9EC0] flex items-center gap-2 transition-all">
+        <i data-lucide="cpu" class="w-4 h-4"></i>
+        <span>إدارة البرنامج من الداخل</span>
       </button>
     </nav>
 
@@ -267,10 +274,32 @@
 
       <!-- بيانات التواصل وخدمة العملاء -->
       <div class="glass-card p-6 space-y-4">
-        <h3 class="text-base font-black text-white flex items-center gap-2 border-b border-blue-500/15 pb-3">
-          <i data-lucide="phone-call" class="w-4 h-4 text-blue-400"></i>
-          بيانات التواصل وخدمة العملاء
-        </h3>
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-blue-500/15 pb-3">
+          <h3 class="text-base font-black text-white flex items-center gap-2">
+            <i data-lucide="phone-call" class="w-4 h-4 text-blue-400"></i>
+            بيانات التواصل وخدمة العملاء
+          </h3>
+          <button type="button" onclick="focusContactAddForm()" class="btn-glow px-4 py-2 rounded-xl text-xs font-black text-white">
+            + إضافة بيانات تواصل
+          </button>
+        </div>
+
+        <form onsubmit="addExtraContact(event)" class="grid grid-cols-1 md:grid-cols-12 gap-3 bg-[#060B17]/60 p-4 rounded-2xl border border-blue-500/15">
+          <div class="md:col-span-3">
+            <select id="newContactType" class="input-field">
+              <option value="email">بريد إلكتروني</option>
+              <option value="phone">رقم تليفون</option>
+            </select>
+          </div>
+          <div class="md:col-span-6">
+            <input id="newContactValue" type="text" required placeholder="أدخل البريد أو رقم التليفون الجديد" class="input-field" />
+          </div>
+          <div class="md:col-span-3">
+            <button type="submit" class="btn-glow w-full h-full py-2.5 rounded-xl text-xs font-black text-white">
+              + إضافة للقائمة
+            </button>
+          </div>
+        </form>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
@@ -334,89 +363,52 @@
       </div>
     </section>
 
-    <!-- ==================== التبويب 3: الإعدادات الكاملة (Global Settings) ==================== -->
-    <section id="tabPanel-settings" class="hidden space-y-6">
+    <!-- ==================== التبويب 4: إدارة البرنامج من الداخل ==================== -->
+    <section id="tabPanel-appAdmin" class="hidden space-y-6">
       <div class="glass-card p-6 space-y-5">
-        <h3 class="text-base font-black text-white border-b border-blue-500/15 pb-3 flex items-center gap-2">
-          <i data-lucide="sliders" class="w-4 h-4 text-blue-400"></i>
-          إعدادات تشغيل المنصة
-        </h3>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-blue-500/15 pb-3">
+          <h3 class="text-base font-black text-white flex items-center gap-2">
+            <i data-lucide="cpu" class="w-4 h-4 text-blue-400"></i>
+            إدارة البرنامج من الداخل (أقسام المدرب)
+          </h3>
+          <a href="./dashboard.html" class="btn-glow px-4 py-2 rounded-xl text-xs font-black text-white">
+            فتح البرنامج الآن
+          </a>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
           <label class="flex items-center justify-between gap-3 p-4 rounded-2xl bg-[#0A1124] border border-blue-500/15 cursor-pointer">
             <div>
-              <p class="text-sm font-bold text-white">وضع الصيانة</p>
-              <p class="text-xs text-[#8B9EC0]">إخفاء البوابة مؤقتاً عن الزوار أثناء التحديثات.</p>
+              <p class="font-bold text-white">تفعيل الجانب الإداري والحضور</p>
+              <p class="text-xs text-[#8B9EC0]">السماح للمدرب بإضافة الحراس وتسجيل الحضور.</p>
             </div>
-            <input id="setMaintenance" type="checkbox" class="w-5 h-5 accent-blue-500" />
+            <input id="appModAdmin" type="checkbox" checked class="w-5 h-5 accent-blue-500" />
           </label>
-
           <label class="flex items-center justify-between gap-3 p-4 rounded-2xl bg-[#0A1124] border border-blue-500/15 cursor-pointer">
             <div>
-              <p class="text-sm font-bold text-white">فتح التسجيل للمدربين الجدد</p>
-              <p class="text-xs text-[#8B9EC0]">السماح بإنشاء حسابات جديدة من صفحة الدخول.</p>
+              <p class="font-bold text-white">تفعيل الجانب الفني والبدني</p>
+              <p class="text-xs text-[#8B9EC0]">عرض تقييم المهارات والقياسات البدنية.</p>
             </div>
-            <input id="setAllowReg" type="checkbox" class="w-5 h-5 accent-blue-500" />
+            <input id="appModTechPhys" type="checkbox" checked class="w-5 h-5 accent-blue-500" />
           </label>
-
-          <label class="flex items-center justify-between gap-3 p-4 rounded-2xl bg-[#0A1124] border border-blue-500/15 cursor-pointer md:col-span-2">
+          <label class="flex items-center justify-between gap-3 p-4 rounded-2xl bg-[#0A1124] border border-blue-500/15 cursor-pointer">
             <div>
-              <p class="text-sm font-bold text-white">الموافقة التلقائية على الحسابات</p>
-              <p class="text-xs text-[#8B9EC0]">لو مفعّل: المدرب يدخل فوراً. لو مقفول: ينتظر موافقتك في تبويب «طلبات الحسابات».</p>
+              <p class="font-bold text-white">تفعيل الذهني والنفسي وتحليل الأداء</p>
+              <p class="text-xs text-[#8B9EC0]">إتاحة قياس الجاهزية وإحصائيات المباريات.</p>
             </div>
-            <input id="setAutoApprove" type="checkbox" class="w-5 h-5 accent-blue-500" />
+            <input id="appModMentalAnalysis" type="checkbox" checked class="w-5 h-5 accent-blue-500" />
           </label>
-
-          <div class="md:col-span-2">
-            <label class="block text-xs font-bold text-[#8B9EC0] mb-1">رسالة وضع الصيانة (تظهر للزوار عند التفعيل)</label>
-            <input id="setMaintenanceMsg" type="text" class="input-field" />
-          </div>
-        </div>
-
-        <div class="flex justify-end">
-          <button type="button" onclick="saveGlobalSettings()" class="btn-glow px-6 py-2.5 rounded-xl text-xs sm:text-sm font-black text-white">
-            حفظ إعدادات المنصة
-          </button>
-        </div>
-      </div>
-
-      <!-- أمان حساب المالك -->
-      <div class="glass-card p-6 space-y-4">
-        <h3 class="text-base font-black text-white border-b border-blue-500/15 pb-3 flex items-center gap-2">
-          <i data-lucide="key-round" class="w-4 h-4 text-blue-400"></i>
-          تغيير الرمز السري (PIN) وكلمة المرور
-        </h3>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div>
-            <label class="block text-xs font-bold text-[#8B9EC0] mb-1">كلمة المرور الجديدة (اتركها فارغة إن لم ترغب بتغييرها)</label>
-            <input id="newOwnerPassword" type="password" class="input-field" placeholder="••••••••" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-[#8B9EC0] mb-1">الرمز السري (PIN) الجديد</label>
-            <input id="newOwnerPin" type="text" class="input-field" placeholder="مثال: GK2026" />
-          </div>
+          <label class="flex items-center justify-between gap-3 p-4 rounded-2xl bg-[#0A1124] border border-blue-500/15 cursor-pointer">
+            <div>
+              <p class="font-bold text-white">تفعيل البوردة التكتيكية والتصدير</p>
+              <p class="text-xs text-[#8B9EC0]">رسم الوحدات التدريبية وتصديرها PNG.</p>
+            </div>
+            <input id="appModTactical" type="checkbox" checked class="w-5 h-5 accent-blue-500" />
+          </label>
         </div>
         <div class="flex justify-end">
-          <button type="button" onclick="updateOwnerSecurity()" class="px-6 py-2.5 rounded-xl text-xs sm:text-sm font-black bg-indigo-600 hover:bg-indigo-500 text-white transition-colors">
-            تحديث بيانات الأمان
+          <button type="button" onclick="saveAppModulesConfig()" class="btn-glow px-6 py-2.5 rounded-xl text-xs sm:text-sm font-black text-white">
+            حفظ إعدادات البرنامج
           </button>
-        </div>
-      </div>
-
-      <!-- النسخ الاحتياطي -->
-      <div class="glass-card p-6 space-y-4">
-        <h3 class="text-base font-black text-white border-b border-blue-500/15 pb-3 flex items-center gap-2">
-          <i data-lucide="database" class="w-4 h-4 text-blue-400"></i>
-          النسخ الاحتياطي واستعادة البيانات (JSON)
-        </h3>
-        <div class="flex flex-wrap gap-3">
-          <button type="button" onclick="exportBackup()" class="px-5 py-2.5 rounded-xl text-xs font-bold bg-emerald-500/20 border border-emerald-400/35 text-emerald-200 hover:bg-emerald-500/30">
-            تصدير نسخة احتياطية
-          </button>
-          <label class="px-5 py-2.5 rounded-xl text-xs font-bold bg-blue-500/20 border border-blue-400/35 text-blue-200 hover:bg-blue-500/30 cursor-pointer">
-            استعادة من ملف JSON
-            <input type="file" accept=".json" onchange="importBackup(event)" class="hidden" />
-          </label>
         </div>
       </div>
     </section>
@@ -550,11 +542,47 @@
     }
 
     function switchTab(tab) {
-      ['cms', 'requests', 'settings'].forEach(name => {
+      ['cms', 'requests', 'settings', 'appAdmin'].forEach(name => {
         document.getElementById(`tabPanel-${name}`).classList.toggle('hidden', name !== tab);
         document.getElementById(`tabBtn-${name}`).classList.toggle('active', name === tab);
       });
       lucide.createIcons();
+    }
+
+    function focusContactAddForm() {
+      const input = document.getElementById('newContactValue');
+      if (input) {
+        input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        input.focus();
+      }
+    }
+
+    function addExtraContact(event) {
+      event.preventDefault();
+      const type = document.getElementById('newContactType').value;
+      const val = document.getElementById('newContactValue').value.trim();
+      if (!val) return;
+      if (type === 'email') {
+        landingContent.emails = landingContent.emails || [];
+        landingContent.emails.push(val);
+      } else {
+        landingContent.phones = landingContent.phones || [];
+        landingContent.phones.push(val);
+      }
+      document.getElementById('newContactValue').value = '';
+      localStorage.setItem(LANDING_CONTENT_KEY, JSON.stringify(landingContent));
+      showToast('تمت إضافة بيانات التواصل الجديدة بنجاح!');
+    }
+
+    function saveAppModulesConfig() {
+      const config = {
+        admin: document.getElementById('appModAdmin').checked,
+        techPhys: document.getElementById('appModTechPhys').checked,
+        mentalAnalysis: document.getElementById('appModMentalAnalysis').checked,
+        tactical: document.getElementById('appModTactical').checked,
+      };
+      localStorage.setItem('gk_app_modules_config_v1', JSON.stringify(config));
+      showToast('تم حفظ إعدادات إدارة البرنامج من الداخل بنجاح!');
     }
 
     // ==================== CMS Logic ====================

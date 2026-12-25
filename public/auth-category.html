@@ -412,7 +412,8 @@
           if (nextEntry.status === 'approved') {
             localStorage.setItem('gk_auth_session', JSON.stringify(nextEntry));
             renderSavedSession(nextEntry);
-            showToast('حسابك معتمد بالفعل وتم تسجيل الدخول.');
+            showToast('حسابك معتمد بالفعل، جارٍ تحويلك للبرنامج...');
+            setTimeout(() => { window.location.href = './dashboard.html'; }, 700);
           } else {
             showToast('تم إرسال طلب إنشاء الحساب للمالك، انتظر الموافقة قبل تسجيل الدخول.', 'error');
           }
@@ -443,7 +444,8 @@
 
         localStorage.setItem('gk_auth_session', JSON.stringify(sessionData));
         renderSavedSession(sessionData);
-        showToast(`تم تسجيل الدخول على فئة ${selectedCategory === 'men' ? 'الرجالي' : 'النسائي'}`);
+        showToast(`تم تسجيل الدخول على فئة ${selectedCategory === 'men' ? 'الرجالي' : 'النسائي'}، جارٍ فتح البرنامج...`);
+        setTimeout(() => { window.location.href = './dashboard.html'; }, 700);
       } catch (err) {
         showToast('تعذر حفظ الجلسة محلياً.', 'error');
       }
