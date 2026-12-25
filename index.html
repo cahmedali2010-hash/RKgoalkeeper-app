@@ -81,10 +81,93 @@
   <div class="ambient-orb w-96 h-96 bg-blue-600/20 -top-24 -right-20"></div>
   <div class="ambient-orb w-80 h-80 bg-indigo-600/20 bottom-10 -left-16"></div>
 
-  <!-- إشعار نسخ -->
+  <!-- إشعار نسخ / حفظ -->
   <div id="toastContainer" class="fixed top-5 left-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-  <!-- الهيدر العلوي -->
+  <!-- نافذة تحكم المالك (تظهر فقط بعد إدخال رمز الإدارة) -->
+  <div id="ownerPanelModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="glass-card w-full max-w-2xl max-h-[90vh] overflow-y-auto p-6 space-y-5">
+      <div class="flex items-center justify-between border-b border-blue-500/20 pb-3">
+        <div>
+          <h3 class="text-lg font-black text-white">وضع تحكم المالك (عرض فقط للزوار)</h3>
+          <p class="text-xs text-[#8B9EC0]">التعديلات تُحفظ في متصفحك وتظهر للزوار كمعاينة مباشرة.</p>
+        </div>
+        <button type="button" onclick="closeOwnerPanel()" class="text-[#8B9EC0] hover:text-white">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="ownerContentForm" onsubmit="saveOwnerContent(event)" class="space-y-4 text-xs">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[#8B9EC0] mb-1">عنوان الصفحة الرئيسي</label>
+            <input id="editHeroTitle" type="text" required class="w-full bg-[#0A1124] border border-blue-500/25 rounded-xl px-3 py-2.5 text-white" />
+          </div>
+          <div>
+            <label class="block text-[#8B9EC0] mb-1">رابط صورة البداية (Hero Image)</label>
+            <input id="editHeroImage" type="url" required class="w-full bg-[#0A1124] border border-blue-500/25 rounded-xl px-3 py-2.5 text-white" dir="ltr" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-[#8B9EC0] mb-1">رابط صورة المعرض 1</label>
+            <input id="editGalleryImage" type="url" required class="w-full bg-[#0A1124] border border-blue-500/25 rounded-xl px-3 py-2.5 text-white" dir="ltr" />
+          </div>
+          <div>
+            <label class="block text-[#8B9EC0] mb-1">رابط فيديو 1 (MP4)</label>
+            <input id="editVideo1Url" type="url" placeholder="https://.../video1.mp4" class="w-full bg-[#0A1124] border border-blue-500/25 rounded-xl px-3 py-2.5 text-white" dir="ltr" />
+          </div>
+          <div>
+            <label class="block text-[#8B9EC0] mb-1">رابط فيديو 2 (MP4)</label>
+            <input id="editVideo2Url" type="url" placeholder="https://.../video2.mp4" class="w-full bg-[#0A1124] border border-blue-500/25 rounded-xl px-3 py-2.5 text-white" dir="ltr" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[#8B9EC0] mb-1">البريد الإلكتروني الرئيسي</label>
+            <input id="editEmail1" type="email" required class="w-full bg-[#0A1124] border border-blue-500/25 rounded-xl px-3 py-2.5 text-white" dir="ltr" />
+          </div>
+          <div>
+            <label class="block text-[#8B9EC0] mb-1">البريد الإلكتروني الثانوي</label>
+            <input id="editEmail2" type="email" required class="w-full bg-[#0A1124] border border-blue-500/25 rounded-xl px-3 py-2.5 text-white" dir="ltr" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[#8B9EC0] mb-1">رقم التليفون 1</label>
+            <input id="editPhone1" type="text" required class="w-full bg-[#0A1124] border border-blue-500/25 rounded-xl px-3 py-2.5 text-white" dir="ltr" />
+          </div>
+          <div>
+            <label class="block text-[#8B9EC0] mb-1">رقم التليفون 2</label>
+            <input id="editPhone2" type="text" required class="w-full bg-[#0A1124] border border-blue-500/25 rounded-xl px-3 py-2.5 text-white" dir="ltr" />
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-blue-500/15">
+          <button type="button" onclick="resetOwnerContent()" class="px-4 py-2.5 rounded-xl bg-[#0A1124] border border-blue-500/25 text-blue-300 font-bold">
+            استعادة الافتراضي
+          </button>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="lockOwnerMode()" class="px-4 py-2.5 rounded-xl bg-rose-500/15 border border-rose-400/30 text-rose-200 font-bold">
+              قفل وضع المالك
+            </button>
+            <button type="submit" class="btn-glow px-6 py-2.5 rounded-xl font-black text-white">
+              حفظ التعديلات
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- نافذة إدخال رمز المالك (مخفية للزوار) -->
+  <div id="ownerPinModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="glass-card w-full max-w-sm p-6 space-y-4">
+      <div class="flex items-center justify-between">
+      <!-- الهيدر العلوي -->
   <header class="sticky top-0 z-30 bg-[#060B17]/80 backdrop-blur-xl border-b border-blue-500/15">
     <div class="max-w-7xl mx-auto px-4 sm:px-8 py-4 flex items-center justify-between gap-4">
       <a href="#top" class="flex items-center gap-3">
@@ -103,14 +186,27 @@
         <a href="#contact" class="hover:text-white transition-colors">التواصل وخدمة العملاء</a>
       </nav>
 
-      <button
-        type="button"
-        onclick="goToAuthPage()"
-        class="btn-glow px-5 py-2.5 rounded-full text-xs sm:text-sm font-black text-white flex items-center gap-2 shrink-0"
-      >
-        <span>ابدأ الآن</span>
-        <i data-lucide="arrow-left" class="w-4 h-4"></i>
-      </button>
+      <div class="flex items-center gap-2 shrink-0">
+        <!-- شارة إشعار طلبات الحساب تظهر للمالك فقط -->
+        <button
+          type="button"
+          id="ownerPendingBadge"
+          onclick="openOwnerPanel()"
+          class="hidden px-3.5 py-2 rounded-full text-xs font-black bg-amber-500/20 border border-amber-400/40 text-amber-200 items-center gap-1.5"
+        >
+          <i data-lucide="bell-ring" class="w-4 h-4"></i>
+          <span>طلبات جديدة: <span id="pendingCountHeader">0</span></span>
+        </button>
+
+        <button
+          type="button"
+          onclick="goToAuthPage()"
+          class="btn-glow px-5 py-2.5 rounded-full text-xs sm:text-sm font-black text-white flex items-center gap-2 shrink-0"
+        >
+          <span>ابدأ الآن</span>
+          <i data-lucide="arrow-left" class="w-4 h-4"></i>
+        </button>
+      </div>
     </div>
   </header>
 
@@ -124,10 +220,10 @@
           <i data-lucide="shield-check" class="w-4 h-4"></i>
           النسخة العامة • رجالي ونسائي
         </span>
-        <h1 class="text-3xl sm:text-5xl font-black text-white leading-tight">
+        <h1 id="heroTitle" class="text-3xl sm:text-5xl font-black text-white leading-tight">
           كل ما يحتاجه حارس المرمى والمدرب في مكان واحد
         </h1>
-        <p class="text-sm sm:text-base text-[#8B9EC0] leading-relaxed">
+        <p id="heroDesc" class="text-sm sm:text-base text-[#8B9EC0] leading-relaxed">
           استعرض الوحدات التدريبية المصورة، مقاطع الفيديو التحليلية، برامج القياس البدني، والبوردة التكتيكية، ثم ابدأ مباشرة بإنشاء حسابك أو تسجيل دخولك واختيار الفئة المناسبة.
         </p>
         <div class="flex flex-wrap items-center gap-3 pt-2">
@@ -148,6 +244,7 @@
       <div class="lg:col-span-5">
         <div class="relative rounded-2xl overflow-hidden border border-blue-400/25 bg-[#0A1124]">
           <img
+            id="heroImage"
             src="https://placehold.co/800x520/0d152c/93c5fd?text=Goalkeeper+Training+Arena"
             onerror="this.src='https://placehold.co/800x520/0d152c/60a5fa?text=GK+Pro'"
             alt="صورة تدريبات حراس المرمى"
@@ -173,13 +270,14 @@
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         <article class="glass-card overflow-hidden flex flex-col">
           <img
+            id="photo1Img"
             src="https://placehold.co/600x360/0f1d3d/60a5fa?text=Reflex+%26+Diving+Drills"
             onerror="this.src='https://placehold.co/600x360/0f1d3d/93c5fd?text=GK+Photo'"
             alt="تمارين الارتداد والقفز"
             class="w-full h-48 object-cover"
           />
           <div class="p-5 space-y-2 flex-1">
-            <h3 class="text-base font-extrabold text-white">تمارين الارتداد والقفز</h3>
+            <h3 id="photo1Title" class="text-base font-extrabold text-white">تمارين الارتداد والقفز</h3>
             <p class="text-xs text-[#8B9EC0] leading-relaxed">
               تطوير سرعة الاستجابة في الزوايا الضيقة وتقوية عضلات الدفع الجانبي.
             </p>
@@ -189,6 +287,7 @@
         <article class="glass-card overflow-hidden flex flex-col">
           <div class="relative h-48 bg-[#0A1124] flex items-center justify-center border-b border-blue-500/15">
             <video
+              id="video1Player"
               controls
               preload="metadata"
               poster="https://placehold.co/600x360/0d152c/38bdf8?text=Video+Preview+%7C+Aerial+Balls"
@@ -197,7 +296,7 @@
             </video>
           </div>
           <div class="p-5 space-y-2 flex-1">
-            <h3 class="text-base font-extrabold text-white">فيديو: التعامل مع الكرات العرضية</h3>
+            <h3 id="video1Title" class="text-base font-extrabold text-white">فيديو: التعامل مع الكرات العرضية</h3>
             <p class="text-xs text-[#8B9EC0] leading-relaxed">
               توقيت الخروج الصحيح والتواصل مع خط الدفاع أثناء الركلات الركنية.
             </p>
@@ -207,6 +306,7 @@
         <article class="glass-card overflow-hidden flex flex-col">
           <div class="relative h-48 bg-[#0A1124] flex items-center justify-center border-b border-blue-500/15">
             <video
+              id="video2Player"
               controls
               preload="metadata"
               poster="https://placehold.co/600x360/0d152c/818cf8?text=Video+Preview+%7C+1v1+Situations"
@@ -215,7 +315,7 @@
             </video>
           </div>
           <div class="p-5 space-y-2 flex-1">
-            <h3 class="text-base font-extrabold text-white">فيديو: مواجهة الانفرادات</h3>
+            <h3 id="video2Title" class="text-base font-extrabold text-white">فيديو: مواجهة الانفرادات</h3>
             <p class="text-xs text-[#8B9EC0] leading-relaxed">
               تقليل زاوية التسديد وثبات القدمين حتى لحظة قرار المهاجم.
             </p>
@@ -275,10 +375,10 @@
             <span>البريد الإلكتروني</span>
           </div>
           <div class="space-y-1.5 text-slate-200">
-            <p>support@gkpro-platform.com</p>
-            <p>cahmedali2010@gmail.com</p>
+            <p id="emailPrimaryDisplay">support@gkpro-platform.com</p>
+            <p id="emailSecondaryDisplay">cahmedali2010@gmail.com</p>
           </div>
-          <button type="button" onclick="copyText('support@gkpro-platform.com')" class="text-xs font-bold text-blue-400 hover:text-blue-200">
+          <button type="button" onclick="copyCurrentEmail()" class="text-xs font-bold text-blue-400 hover:text-blue-200">
             نسخ البريد الرئيسي
           </button>
         </div>
@@ -289,10 +389,10 @@
             <span>أرقام التليفونات</span>
           </div>
           <div class="space-y-1.5 text-slate-200" dir="ltr">
-            <p class="text-right">+20 100 000 0001</p>
-            <p class="text-right">+20 100 000 0002</p>
+            <p id="phonePrimaryDisplay" class="text-right">+20 100 000 0001</p>
+            <p id="phoneSecondaryDisplay" class="text-right">+20 100 000 0002</p>
           </div>
-          <button type="button" onclick="copyText('+201000000001')" class="text-xs font-bold text-blue-400 hover:text-blue-200">
+          <button type="button" onclick="copyCurrentPhone()" class="text-xs font-bold text-blue-400 hover:text-blue-200">
             نسخ رقم خدمة العملاء
           </button>
         </div>
@@ -329,51 +429,387 @@
   <footer class="relative z-10 border-t border-blue-500/15 bg-[#060B17]/80 py-6 px-4 sm:px-8 text-xs text-[#8B9EC0]">
     <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
       <span>© حارس برو — جميع الحقوق محفوظة</span>
-      <button type="button" onclick="goToAuthPage()" class="text-blue-400 hover:text-blue-200 font-bold">
+      <div class="flex items-center gap-4">
+        <!-- زر صغير مخفي نسبياً لفتح وضع المالك برمز سري -->
+        <button type="button" onclick="openOwnerAuthModal()" class="text-[#64748B] hover:text-slate-300">
+          إدارة المالك
+        </button>
+        <button type="button" onclick="goToAuthPage()" class="text-blue-400 hover:text-blue-200 font-bold">
         ابدأ الآن ←
+      </button>
+      <button type="button" id="ownerFooterBtn" onclick="openOwnerLoginModal()" class="text-[#8B9EC0] hover:text-white font-bold">
+        إدارة المالك
       </button>
     </div>
   </footer>
 
-  <script>
-    function showToast(message) {
-      const container = document.getElementById('toastContainer');
-      const el = document.createElement('div');
-      el.className = 'px-4 py-2.5 rounded-full text-xs font-bold bg-blue-600/95 border border-blue-300/40 text-white shadow-[0_0_20px_rgba(59,130,246,0.45)]';
-      el.textContent = message;
-      container.appendChild(el);
-      setTimeout(() => {
-        el.style.opacity = '0';
-        setTimeout(() => el.remove(), 300);
-      }, 2200);
-    }
+  <!-- نافذة دخول المالك -->
+  <div id="ownerLoginModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="glass-card w-full max-w-md p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-black text-white">دخول لوحة المالك</h3>
+        <button type="button" onclick="closeOwnerLoginModal()" class="text-[#8B9EC0] hover:text-white">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <p class="text-xs text-[#8B9EC0]">أدخل رمز المالك لإدارة المحتوى والموافقة على طلبات إنشاء الحساب.</p>
+      <form onsubmit="verifyOwnerCode(event)" class="space-y-3">
+        <input
+          id="ownerCodeInput"
+          type="password"
+          required
+          placeholder="رمز المالك (الافتراضي: GK2026)"
+          class="w-full bg-[#0A1124] border border-blue-500/25 rounded-xl px-4 py-3 text-xs text-white focus:outline-none focus:border-blue-400"
+        />
+        <button type="submit" class="btn-glow w-full py-2.5 rounded-xl text-xs font-black text-white">
+          فتح لوحة المالك
+        </button>
+      </form>
+    </div>
+  </div>
 
-    function copyText(value) {
-      try {
-        const temp = document.createElement('textarea');
-        temp.value = value;
-        document.body.appendChild(temp);
-        temp.select();
-        document.execCommand('copy');
-        document.body.removeChild(temp);
-        showToast(`تم النسخ: ${value}`);
-      } catch (_) {
-        showToast('تعذر النسخ تلقائياً');
+  <!-- لوحة تحكم المالك (تظهر للمالك فقط بعد التحقق) -->
+  <section id="ownerDashboardModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-md p-4 overflow-y-auto">
+    <div class="glass-card w-full max-w-4xl p-6 sm:p-8 space-y-6 my-auto">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-blue-500/15 pb-4">
+        <div>
+          <h2 class="text-xl font-black text-white">لوحة تحكم المالك</h2>
+          <p class="text-xs text-[#8B9EC0]">تعديل الصور والفيديوهات والإيميلات والأرقام + الموافقة على الحسابات الجديدة.</p>
+        </div>
+        <div class="flex items-center gap-2">
+      <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
+        <span>© حارس برو — جميع الحقوق محفوظة</span>
+        <div class="flex items-center gap-4">
+          <button type="button" onclick="openOwnerModal()" class="text-[#8B9EC0] hover:text-white font-bold relative">
+            إدارة المالك
+            <span id="ownerPendingDot" class="hidden absolute -top-1 -left-2.5 w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+          </button>
+          <button type="button" onclick="goToAuthPage()" class="text-blue-400 hover:text-blue-200 font-bold">
+            ابدأ الآن ←
+          </button>
+        </div>
+      </div>
+    </footer>
+
+    <!-- نافذة دخول المالك ولوحة التحكم والإشعارات (تظهر فقط للمالك) -->
+    <div id="ownerModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+      <div class="glass-card w-full max-w-2xl max-h-[90vh] overflow-y-auto p-6 space-y-5">
+        <div class="flex items-center justify-between border-b border-blue-500/15 pb-3">
+          <div>
+            <h3 class="text-lg font-black text-white">لوحة تحكم المالك والإشعارات</h3>
+            <p class="text-xs text-[#8B9EC0]">ظاهرة لك فقط بعد إدخال رمز المالك</p>
+          </div>
+          <button type="button" onclick="closeOwnerModal()" class="text-[#8B9EC0] hover:text-white">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <!-- شاشة إدخال رمز المالك -->
+        <div id="ownerLoginBox" class="space-y-4">
+          <label for="ownerPinInput" class="block text-xs font-bold text-[#8B9EC0]">أدخل رمز المالك (الافتراضي: GK2026)</label>
+          <div class="flex flex-col sm:flex-row gap-3">
+            <input
+              id="ownerPinInput"
+              type="password"
+              placeholder="GK2026"
+              class="flex-1 bg-[#0A1124] border border-blue-500/25 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-blue-400"
+            />
+            <button type="button" onclick="unlockOwnerPanel()" class="btn-glow px-6 py-2.5 rounded-xl text-sm font-black text-white">
+              دخول المالك
+            </button>
+          </div>
+        </div>
+
+        <!-- لوحة المالك بعد الدخول -->
+        <div id="ownerPanelBox" class="hidden space-y-6 text-xs">
+          <!-- قسم الإشعارات وطلبات إنشاء الحساب -->
+          <div class="rounded-2xl bg-[#0A1124]/90 border border-blue-500/20 p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <h4 class="text-sm font-black text-white">إشعارات طلبات إنشاء الحساب</h4>
+              <span id="pendingCountBadge" class="px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-bold">0 معلق</span>
+            </div>
+            <div id="accountRequestsList" class="space-y-2"></div>
+          </div>
+
+          <!-- قسم تعديل محتوى البوابة الرئيسية -->
+          <div class="rounded-2xl bg-[#0A1124]/90 border border-blue-500/20 p-4 space-y-3">
+            <h4 class="text-sm font-black text-white">تعديل محتوى الصفحة الرئيسية</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[#8B9EC0] mb-1">رابط صورة الغلاف</label>
+                <input id="ownerHeroImg" type="text" class="w-full bg-[#060B17] border border-blue-500/20 rounded-xl px-3 py-2 text-white" />
+              </div>
+              <div>
+                <label class="block text-[#8B9EC0] mb-1">رابط صورة المعرض</label>
+                <input id="ownerGalleryImg" type="text" class="w-full bg-[#060B17] border border-blue-500/20 rounded-xl px-3 py-2 text-white" />
+              </div>
+              <div>
+                <label class="block text-[#8B9EC0] mb-1">رابط فيديو 1 (mp4)</label>
+                <input id="ownerVideo1" type="text" class="w-full bg-[#060B17] border border-blue-500/20 rounded-xl px-3 py-2 text-white" />
+              </div>
+              <div>
+                <label class="block text-[#8B9EC0] mb-1">رابط فيديو 2 (mp4)</label>
+                <input id="ownerVideo2" type="text" class="w-full bg-[#060B17] border border-blue-500/20 rounded-xl px-3 py-2 text-white" />
+              </div>
+              <div>
+                <label class="block text-[#8B9EC0] mb-1">البريد الرئيسي</label>
+                <input id="ownerEmail1" type="text" class="w-full bg-[#060B17] border border-blue-500/20 rounded-xl px-3 py-2 text-white" />
+              </div>
+              <div>
+                <label class="block text-[#8B9EC0] mb-1">البريد الثانوي</label>
+                <input id="ownerEmail2" type="text" class="w-full bg-[#060B17] border border-blue-500/20 rounded-xl px-3 py-2 text-white" />
+              </div>
+              <div>
+                <label class="block text-[#8B9EC0] mb-1">رقم التليفون 1</label>
+                <input id="ownerPhone1" type="text" class="w-full bg-[#060B17] border border-blue-500/20 rounded-xl px-3 py-2 text-white" />
+              </div>
+              <div>
+                <label class="block text-[#8B9EC0] mb-1">رقم التليفون 2</label>
+                <input id="ownerPhone2" type="text" class="w-full bg-[#060B17] border border-blue-500/20 rounded-xl px-3 py-2 text-white" />
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+              <button type="button" onclick="saveOwnerContent()" class="btn-glow px-5 py-2.5 rounded-xl font-black text-white">
+                حفظ التعديلات
+              </button>
+              <button type="button" onclick="lockOwnerPanel()" class="px-4 py-2 rounded-xl bg-rose-500/15 border border-rose-400/30 text-rose-200 font-bold">
+                خروج من وضع المالك
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const OWNER_STORAGE_KEY = 'gk_owner_content_v1';
+      const REQUESTS_STORAGE_KEY = 'gk_account_requests_v1';
+      const OWNER_PIN = 'GK2026';
+      let isOwnerUnlocked = false;
+
+      const defaultOwnerContent = {
+        heroImg: 'https://placehold.co/800x520/0d152c/93c5fd?text=Goalkeeper+Training+Arena',
+        galleryImg: 'https://placehold.co/600x360/0f1d3d/60a5fa?text=Reflex+%26+Diving+Drills',
+        video1: '',
+        video2: '',
+        email1: 'support@gkpro-platform.com',
+        email2: 'cahmedali2010@gmail.com',
+        phone1: '+20 100 000 0001',
+        phone2: '+20 100 000 0002',
+      };
+
+      function getOwnerContent() {
+        try {
+          const raw = localStorage.getItem(OWNER_STORAGE_KEY);
+          return raw ? { ...defaultOwnerContent, ...JSON.parse(raw) } : { ...defaultOwnerContent };
+        } catch (_) {
+          return { ...defaultOwnerContent };
+        }
       }
-    }
 
-    function goToAuthPage() {
-      // يحدد مسار المستودع على GitHub Pages تلقائياً، ويرجع للمسار النسبي في المعاينة المحلية
-      const basePath = window.location.pathname.includes('/RKgoalkeeper-app/')
-        ? '/RKgoalkeeper-app/'
-        : './';
-      const targetUrl = `${basePath}auth-category.html`.replace('//auth-category.html', '/auth-category.html');
-      window.location.href = targetUrl;
-    }
+      function applyOwnerContentToPage() {
+        const data = getOwnerContent();
+        const heroImgEl = document.querySelector('main section:first-of-type img');
+        const galleryImgEl = document.querySelector('#gallery article:first-of-type img');
+        const videos = document.querySelectorAll('#gallery video');
+        const contactCards = document.querySelectorAll('#contact .grid > div');
 
-    window.addEventListener('DOMContentLoaded', () => {
-      lucide.createIcons();
-    });
-  </script>
-</body>
+        if (heroImgEl) heroImgEl.src = data.heroImg || defaultOwnerContent.heroImg;
+        if (galleryImgEl) galleryImgEl.src = data.galleryImg || defaultOwnerContent.galleryImg;
+
+        if (videos[0]) {
+          if (data.video1) {
+            videos[0].src = data.video1;
+          } else {
+            videos[0].removeAttribute('src');
+          }
+        }
+        if (videos[1]) {
+          if (data.video2) {
+            videos[1].src = data.video2;
+          } else {
+            videos[1].removeAttribute('src');
+          }
+        }
+
+        if (contactCards[0]) {
+          const ps = contactCards[0].querySelectorAll('p');
+          if (ps[0]) ps[0].textContent = data.email1;
+          if (ps[1]) ps[1].textContent = data.email2;
+          const btn = contactCards[0].querySelector('button');
+          if (btn) btn.setAttribute('onclick', `copyText('${data.email1.replace(/'/g, '')}')`);
+        }
+        if (contactCards[1]) {
+          const ps = contactCards[1].querySelectorAll('p');
+          if (ps[0]) ps[0].textContent = data.phone1;
+          if (ps[1]) ps[1].textContent = data.phone2;
+          const btn = contactCards[1].querySelector('button');
+          if (btn) btn.setAttribute('onclick', `copyText('${data.phone1.replace(/\s+/g, '')}')`);
+        }
+      }
+
+      function getAccountRequests() {
+        try {
+          const raw = localStorage.getItem(REQUESTS_STORAGE_KEY);
+          return raw ? JSON.parse(raw) : [];
+        } catch (_) {
+          return [];
+        }
+      }
+
+      function updatePendingIndicator() {
+        const list = getAccountRequests();
+        const pendingCount = list.filter(item => item.status === 'pending').length;
+        const dot = document.getElementById('ownerPendingDot');
+        const badge = document.getElementById('pendingCountBadge');
+        if (dot) dot.classList.toggle('hidden', pendingCount === 0);
+        if (badge) badge.textContent = `${pendingCount} معلق`;
+      }
+
+      function renderAccountRequests() {
+        const list = getAccountRequests();
+        const container = document.getElementById('accountRequestsList');
+        updatePendingIndicator();
+        if (!container) return;
+
+        if (!list.length) {
+          container.innerHTML = '<p class="text-[#8B9EC0]">لا توجد طلبات إنشاء حساب حالياً.</p>';
+          return;
+        }
+
+        container.innerHTML = list.map((req, idx) => {
+          const statusLabel = req.status === 'approved' ? 'معتمد' : req.status === 'rejected' ? 'مرفوض' : 'قيد الانتظار';
+          const statusClass = req.status === 'approved'
+            ? 'text-emerald-300 bg-emerald-500/15'
+            : req.status === 'rejected'
+              ? 'text-rose-300 bg-rose-500/15'
+              : 'text-amber-300 bg-amber-500/15';
+
+          return `
+            <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#060B17] border border-blue-500/15 p-3">
+              <div>
+                <p class="font-bold text-white">${req.name || 'مستخدم'} — <span class="text-blue-300">${req.email}</span></p>
+                <span class="inline-block mt-1 px-2 py-0.5 rounded-full text-[11px] font-bold ${statusClass}">${statusLabel}</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="decideAccountRequest(${idx}, 'approved')" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-bold">موافقة</button>
+                <button type="button" onclick="decideAccountRequest(${idx}, 'rejected')" class="px-3 py-1.5 rounded-lg bg-rose-600 text-white font-bold">رفض</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function decideAccountRequest(index, decision) {
+        const list = getAccountRequests();
+        if (!list[index]) return;
+        list[index].status = decision;
+        localStorage.setItem(REQUESTS_STORAGE_KEY, JSON.stringify(list));
+        renderAccountRequests();
+        showToast(decision === 'approved' ? 'تمت الموافقة على الحساب.' : 'تم رفض الحساب.');
+      }
+
+      function openOwnerModal() {
+        document.getElementById('ownerModal').classList.remove('hidden');
+        document.getElementById('ownerModal').classList.add('flex');
+        syncOwnerModalState();
+      }
+
+      function closeOwnerModal() {
+        document.getElementById('ownerModal').classList.add('hidden');
+        document.getElementById('ownerModal').classList.remove('flex');
+      }
+
+      function syncOwnerModalState() {
+        document.getElementById('ownerLoginBox').classList.toggle('hidden', isOwnerUnlocked);
+        document.getElementById('ownerPanelBox').classList.toggle('hidden', !isOwnerUnlocked);
+        if (isOwnerUnlocked) {
+          const data = getOwnerContent();
+          document.getElementById('ownerHeroImg').value = data.heroImg;
+          document.getElementById('ownerGalleryImg').value = data.galleryImg;
+          document.getElementById('ownerVideo1').value = data.video1;
+          document.getElementById('ownerVideo2').value = data.video2;
+          document.getElementById('ownerEmail1').value = data.email1;
+          document.getElementById('ownerEmail2').value = data.email2;
+          document.getElementById('ownerPhone1').value = data.phone1;
+          document.getElementById('ownerPhone2').value = data.phone2;
+          renderAccountRequests();
+        }
+      }
+
+      function unlockOwnerPanel() {
+        const pin = document.getElementById('ownerPinInput').value.trim();
+        if (pin !== OWNER_PIN) {
+          showToast('رمز المالك غير صحيح.');
+          return;
+        }
+        isOwnerUnlocked = true;
+        document.getElementById('ownerPinInput').value = '';
+        syncOwnerModalState();
+        showToast('تم فتح لوحة المالك والإشعارات.');
+      }
+
+      function lockOwnerPanel() {
+        isOwnerUnlocked = false;
+        syncOwnerModalState();
+      }
+
+      function saveOwnerContent() {
+        const nextData = {
+          heroImg: document.getElementById('ownerHeroImg').value.trim() || defaultOwnerContent.heroImg,
+          galleryImg: document.getElementById('ownerGalleryImg').value.trim() || defaultOwnerContent.galleryImg,
+          video1: document.getElementById('ownerVideo1').value.trim(),
+          video2: document.getElementById('ownerVideo2').value.trim(),
+          email1: document.getElementById('ownerEmail1').value.trim() || defaultOwnerContent.email1,
+          email2: document.getElementById('ownerEmail2').value.trim() || defaultOwnerContent.email2,
+          phone1: document.getElementById('ownerPhone1').value.trim() || defaultOwnerContent.phone1,
+          phone2: document.getElementById('ownerPhone2').value.trim() || defaultOwnerContent.phone2,
+        };
+        localStorage.setItem(OWNER_STORAGE_KEY, JSON.stringify(nextData));
+        applyOwnerContentToPage();
+        showToast('تم حفظ وتطبيق تعديلات المالك.');
+      }
+
+      function showToast(message) {
+        const container = document.getElementById('toastContainer');
+        const el = document.createElement('div');
+        el.className = 'px-4 py-2.5 rounded-full text-xs font-bold bg-blue-600/95 border border-blue-300/40 text-white shadow-[0_0_20px_rgba(59,130,246,0.45)]';
+        el.textContent = message;
+        container.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          setTimeout(() => el.remove(), 300);
+        }, 2200);
+      }
+
+      function copyText(value) {
+        try {
+          const temp = document.createElement('textarea');
+          temp.value = value;
+          document.body.appendChild(temp);
+          temp.select();
+          document.execCommand('copy');
+          document.body.removeChild(temp);
+          showToast(`تم النسخ: ${value}`);
+        } catch (_) {
+          showToast('تعذر النسخ تلقائياً');
+        }
+      }
+
+      function goToAuthPage() {
+        // يحدد مسار المستودع على GitHub Pages تلقائياً، ويرجع للمسار النسبي في المعاينة المحلية
+        const basePath = window.location.pathname.includes('/RKgoalkeeper-app/')
+          ? '/RKgoalkeeper-app/'
+          : './';
+        const targetUrl = `${basePath}auth-category.html`.replace('//auth-category.html', '/auth-category.html');
+        window.location.href = targetUrl;
+      }
+
+      window.addEventListener('DOMContentLoaded', () => {
+        lucide.createIcons();
+        applyOwnerContentToPage();
+        updatePendingIndicator();
+      });
+    </script>
+  </body>
 </html>
