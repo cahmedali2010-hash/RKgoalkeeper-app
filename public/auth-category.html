@@ -116,14 +116,23 @@
     <!-- العمود الأيمن: الهوية البصرية وملخص الفئة المختارة -->
     <section class="glass-card lg:col-span-5 p-6 sm:p-8 flex flex-col justify-between relative overflow-hidden">
       <div>
-        <div class="flex items-center gap-3 mb-8">
-          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center font-black text-white text-lg shadow-[0_0_22px_rgba(59,130,246,0.5)]">
-            GK
+        <div class="flex items-center justify-between gap-2 mb-8">
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center font-black text-white text-lg shadow-[0_0_22px_rgba(59,130,246,0.5)]">
+              GK
+            </div>
+            <div>
+              <h1 class="text-xl font-black text-white leading-tight">حارس برو</h1>
+              <p class="text-xs text-[#8B9EC0]">منصة إدارة وتدريب حراس المرمى</p>
+            </div>
           </div>
-          <div>
-            <h1 class="text-xl font-black text-white leading-tight">حارس برو</h1>
-            <p class="text-xs text-[#8B9EC0]">منصة إدارة وتدريب حراس المرمى</p>
-          </div>
+
+          <a
+            href="./index.html"
+            class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-[#0A1124] border border-blue-500/25 text-blue-300 hover:text-white transition-colors"
+          >
+            ← الرئيسية
+          </a>
         </div>
 
         <h2 class="text-2xl sm:text-3xl font-black text-white leading-snug mb-3">
@@ -328,77 +337,77 @@
         nameWrapper.classList.add('hidden');
         fullNameInput.required = false;
       } else {
-        tabRegister.className = 'py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition-all bg-blue-600 text-white shadow-[0_0_16px_rgba(37,99,235,0.45)]';
-        tabLogin.className = 'py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition-all text-[#8B9EC0] hover:text-white';
-        nameWrapper.classList.remove('hidden');
-        fullNameInput.required = true;
-      }
-      updateSubmitButtonLabel();
-    }
-
-    // اختيار الفئة (رجالي / نسائي)
-    function selectCategory(category) {
-      selectedCategory = category;
-      const menBtn = document.getElementById('categoryMen');
-      const womenBtn = document.getElementById('categoryWomen');
-      const badge = document.getElementById('previewCategoryBadge');
-      const desc = document.getElementById('previewCategoryDesc');
-
-      if (category === 'men') {
-        menBtn.classList.add('selected');
-        womenBtn.classList.remove('selected');
-        badge.textContent = 'رجالي';
-        badge.className = 'px-3 py-1 rounded-full font-extrabold bg-blue-500/20 text-blue-300 border border-blue-400/30';
-        desc.textContent = 'إعدادات وبرامج قياس وتدريب مخصصة لفرق وحراس المرمى الرجال.';
-      } else {
-        womenBtn.classList.add('selected');
-        menBtn.classList.remove('selected');
-        badge.textContent = 'نسائي';
-        badge.className = 'px-3 py-1 rounded-full font-extrabold bg-pink-500/20 text-pink-300 border border-pink-400/30';
-        desc.textContent = 'إعدادات وبرامج قياس وتدريب مخصصة لفرق وحارسات المرمى السيدات.';
-      }
-      updateSubmitButtonLabel();
-    }
-
-    function updateSubmitButtonLabel() {
-      const categoryArabic = selectedCategory === 'men' ? 'الرجالي' : 'النسائي';
-      const actionArabic = authMode === 'login' ? 'دخول إلى فئة' : 'إنشاء حساب في فئة';
-      document.getElementById('submitAuthText').textContent = `${actionArabic} ${categoryArabic}`;
-    }
-
-    // إظهار / إخفاء كلمة المرور
-    function togglePasswordVisibility() {
-      const input = document.getElementById('password');
-      const icon = document.getElementById('passwordEyeIcon');
-      const nextType = input.type === 'password' ? 'text' : 'password';
-      input.type = nextType;
-      icon.setAttribute('data-lucide', nextType === 'password' ? 'eye' : 'eye-off');
-      lucide.createIcons();
-    }
-
-    // حفظ بيانات الدخول والفئة محلياً (LocalStorage) كخطوة أولى
+    // حفظ بيانات الدخول والفئة مع نظام موافقة المالك
     function handleAuthSubmit(event) {
       event.preventDefault();
       try {
-        const email = document.getElementById('email').value.trim();
+        const email = document.getElementById('email').value.trim().toLowerCase();
         const fullNameInput = document.getElementById('fullName').value.trim();
+        const requestsKey = 'gk_account_requests_v1';
 
-        if (authMode === 'register' && !fullNameInput) {
-          showToast('من فضلك أدخل الاسم الكامل لإنشاء الحساب.', 'error');
+        const existingList = (() => {
+          try {
+            const raw = localStorage.getItem(requestsKey);
+            return raw ? JSON.parse(raw) : [];
+          } catch (_) {
+            return [];
+          }
+        })();
+
+        const found = existingList.find(item => item.email === email);
+
+        if (authMode === 'register') {
+          if (!fullNameInput) {
+            showToast('من فضلك أدخل الاسم الكامل لإنشاء الحساب.', 'error');
+            return;
+          }
+          const nextEntry = {
+            name: fullNameInput,
+            email,
+            category: selectedCategory,
+            status: found && found.status === 'approved' ? 'approved' : 'pending',
+            updatedAt: new Date().toISOString(),
+          };
+          const filtered = existingList.filter(item => item.email !== email);
+          filtered.unshift(nextEntry);
+          localStorage.setItem(requestsKey, JSON.stringify(filtered));
+
+          if (nextEntry.status === 'approved') {
+            localStorage.setItem('gk_auth_session', JSON.stringify(nextEntry));
+            renderSavedSession(nextEntry);
+            showToast('حسابك معتمد بالفعل وتم تسجيل الدخول.');
+          } else {
+            showToast('تم إرسال طلب إنشاء الحساب للمالك، انتظر الموافقة قبل تسجيل الدخول.', 'error');
+          }
+          return;
+        }
+
+        // وضع تسجيل الدخول: يسمح فقط للحسابات المعتمدة من المالك
+        if (!found) {
+          showToast('هذا الحساب غير مسجل. أنشئ حساباً أولاً وانتظر موافقة المالك.', 'error');
+          return;
+        }
+        if (found.status === 'pending') {
+          showToast('حسابك بانتظار موافقة المالك قبل السماح بتسجيل الدخول.', 'error');
+          return;
+        }
+        if (found.status === 'rejected') {
+          showToast('تم رفض هذا الحساب من قِبل المالك.', 'error');
           return;
         }
 
         const sessionData = {
-          mode: authMode,
-          name: authMode === 'register' ? fullNameInput : email.split('@')[0],
+          mode: 'login',
+          name: found.name || email.split('@')[0],
           email,
           category: selectedCategory,
+          status: 'approved',
           updatedAt: new Date().toISOString(),
         };
 
         localStorage.setItem('gk_auth_session', JSON.stringify(sessionData));
         renderSavedSession(sessionData);
-        showToast(`تم ${authMode === 'login' ? 'تسجيل الدخول' : 'إنشاء الحساب'} على فئة ${selectedCategory === 'men' ? 'الرجالي' : 'النسائي'}`);
+        showToast(`تم تسجيل الدخول على فئة ${selectedCategory === 'men' ? 'الرجالي' : 'النسائي'}`);
       } catch (err) {
         showToast('تعذر حفظ الجلسة محلياً.', 'error');
       }
