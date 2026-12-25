@@ -19,49 +19,63 @@
   <style>
     body {
       font-family: 'Cairo', sans-serif;
-      background-color: #060B17;
+      background-color: #050914;
       color: #F1F5F9;
       min-height: 100vh;
       overflow-x: hidden;
       background-image:
-        radial-gradient(circle at 85% 12%, rgba(37, 99, 235, 0.2) 0%, transparent 42%),
-        radial-gradient(circle at 15% 80%, rgba(79, 70, 229, 0.16) 0%, transparent 45%);
+        radial-gradient(circle at 88% 10%, rgba(37, 99, 235, 0.22) 0%, transparent 40%),
+        radial-gradient(circle at 12% 85%, rgba(59, 130, 246, 0.14) 0%, transparent 45%);
     }
     .glass-card {
-      background: rgba(13, 21, 44, 0.72);
+      background: linear-gradient(180deg, rgba(13, 22, 46, 0.82) 0%, rgba(9, 15, 32, 0.88) 100%);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
-      border: 1px solid rgba(99, 132, 255, 0.18);
-      box-shadow: 0 14px 42px rgba(2, 6, 23, 0.5);
+      border: 1px solid rgba(99, 132, 255, 0.16);
+      box-shadow: 0 14px 40px rgba(2, 6, 23, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+      border-radius: 22px;
+    }
+    .spotlight-card {
+      background: radial-gradient(circle at 30% 25%, rgba(37, 99, 235, 0.38) 0%, rgba(11, 20, 44, 0.94) 68%);
+      border: 1px solid rgba(96, 165, 250, 0.32);
+      box-shadow: 0 18px 46px rgba(15, 23, 42, 0.7), inset 0 1px 0 rgba(147, 197, 253, 0.2);
       border-radius: 22px;
     }
     .btn-glow {
       background: linear-gradient(135deg, #3B82F6 0%, #2563EB 55%, #4F46E5 100%);
-      box-shadow: 0 0 20px rgba(59, 130, 246, 0.45);
+      box-shadow: 0 0 22px rgba(59, 130, 246, 0.5);
       transition: all 0.25s ease;
     }
     .btn-glow:hover {
-      box-shadow: 0 0 28px rgba(96, 165, 250, 0.72);
+      box-shadow: 0 0 30px rgba(96, 165, 250, 0.75);
       transform: translateY(-1px);
     }
     .nav-item.active {
-      background: linear-gradient(135deg, rgba(59, 130, 246, 0.92), rgba(79, 70, 229, 0.92));
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.92), rgba(37, 99, 235, 0.92));
       color: #ffffff;
-      border-color: rgba(147, 197, 253, 0.5);
-      box-shadow: 0 0 16px rgba(59, 130, 246, 0.35);
+      border-color: rgba(147, 197, 253, 0.45);
+      box-shadow: 0 0 18px rgba(59, 130, 246, 0.35);
     }
     .input-field {
       width: 100%;
-      background-color: #0A1124;
+      background-color: #080F22;
       border: 1px solid rgba(59, 130, 246, 0.22);
       border-radius: 12px;
       padding: 0.65rem 0.85rem;
       color: #F1F5F9;
       font-size: 0.85rem;
       outline: none;
+      transition: border-color 0.2s;
     }
     .input-field:focus {
       border-color: #60A5FA;
+    }
+    .bar-track {
+      background: linear-gradient(180deg, rgba(30, 41, 74, 0.55) 0%, rgba(15, 23, 42, 0.25) 100%);
+    }
+    .bar-active {
+      background: linear-gradient(180deg, #60A5FA 0%, #2563EB 100%);
+      box-shadow: 0 0 22px rgba(59, 130, 246, 0.6);
     }
     canvas {
       display: block;
@@ -75,20 +89,47 @@
   <!-- إشعارات (Toast) -->
   <div id="toastContainer" class="fixed top-5 left-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
+  <!-- نافذة تنبيه الاشتراك (تظهر عند محاولة التعديل في وضع المعاينة) -->
+  <div id="upgradeModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card max-w-md w-full p-6 sm:p-7 space-y-5 border border-blue-400/35 text-center">
+      <div class="w-14 h-14 mx-auto rounded-2xl bg-blue-500/20 border border-blue-400/40 text-blue-300 flex items-center justify-center shadow-[0_0_24px_rgba(59,130,246,0.35)]">
+        <i data-lucide="lock" class="w-7 h-7"></i>
+      </div>
+      <div class="space-y-2">
+        <h3 class="text-xl font-black text-white">وضع المعاينة المجانية</h3>
+        <p class="text-xs sm:text-sm text-[#8B9EC0] leading-relaxed">
+          البيانات المعروضة حالياً هي <span class="text-blue-300 font-bold">بيانات عينة للمعاينة فقط</span>. لفتح الإضافة والتعديل وإدخال بيانات فريقك وحراسك بالكامل، قم بترقية اشتراكك الآن.
+        </p>
+      </div>
+      <div class="flex flex-col sm:flex-row gap-2.5 pt-1">
+        <button type="button" onclick="goToUpgradeFromModal()" class="btn-glow flex-1 py-3 rounded-xl text-xs sm:text-sm font-black text-white">
+          عرض باقات الاشتراك
+        </button>
+        <button type="button" onclick="closeUpgradeModal()" class="flex-1 py-3 rounded-xl text-xs sm:text-sm font-bold bg-[#0A1124] border border-blue-500/25 text-[#8B9EC0] hover:text-white">
+          متابعة المعاينة
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- الهيدر العلوي -->
-  <header class="sticky top-0 z-30 bg-[#060B17]/85 backdrop-blur-xl border-b border-blue-500/15">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+  <header class="sticky top-0 z-30 bg-[#050914]/85 backdrop-blur-xl border-b border-blue-500/15">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
         <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center font-black text-white shadow-[0_0_18px_rgba(59,130,246,0.45)]">
           GK
         </div>
         <div>
           <h1 class="text-base sm:text-lg font-black text-white leading-tight">حارس برو • لوحة المدرب</h1>
-          <p id="coachHeaderMeta" class="text-[11px] text-blue-300 font-semibold">فئة الرجالي • جاهز للتدريب</p>
+          <p id="coachHeaderMeta" class="text-[11px] text-blue-300 font-semibold">فئة الرجالي • وضع المعاينة</p>
         </div>
       </div>
 
-      <div class="flex items-center gap-2">
+      <div class="flex flex-wrap items-center gap-2">
+        <span id="subStatusPill" class="px-3 py-1 rounded-full text-xs font-extrabold bg-amber-500/15 text-amber-300 border border-amber-400/35 flex items-center gap-1.5">
+          <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+          <span>معاينة مجانية</span>
+        </span>
         <span id="categoryBadge" class="px-3 py-1 rounded-full text-xs font-extrabold bg-blue-500/20 text-blue-300 border border-blue-400/30">
           رجالي
         </span>
@@ -103,11 +144,11 @@
   </header>
 
   <!-- المحتوى الرئيسي -->
-  <div class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+  <div class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
 
-    <!-- القائمة الجانبية (الـ 7 أقسام) -->
-    <aside class="lg:col-span-3">
-      <nav class="glass-card p-3 flex lg:flex-col gap-1.5 overflow-x-auto lg:overflow-visible">
+    <!-- القائمة الجانبية (الـ 7 أقسام + الاشتراكات + الإعدادات) -->
+    <aside class="lg:col-span-3 xl:col-span-2">
+      <nav class="glass-card p-3 flex lg:flex-col gap-1.5 overflow-x-auto lg:overflow-visible sticky top-20">
         <button type="button" onclick="switchSection('overview')" id="nav-overview" class="nav-item active shrink-0 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-[#8B9EC0] border border-transparent flex items-center gap-2.5 transition-all">
           <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
           <span>1. الرئيسية</span>
@@ -136,62 +177,308 @@
           <i data-lucide="pen-tool" class="w-4 h-4"></i>
           <span>7. البوردة التكتيكية</span>
         </button>
+
+        <!-- فاصل -->
+        <div class="hidden lg:block my-2 border-t border-blue-500/15"></div>
+
+        <!-- 8. الاشتراكات والترقية -->
+        <button type="button" onclick="switchSection('subscriptions')" id="nav-subscriptions" class="nav-item shrink-0 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-amber-300 border border-amber-400/20 bg-amber-500/10 flex items-center gap-2.5 transition-all">
+          <i data-lucide="crown" class="w-4 h-4"></i>
+          <span>الاشتراكات والترقية</span>
+        </button>
+
+        <!-- 9. الإعدادات -->
+        <button type="button" onclick="switchSection('settings')" id="nav-settings" class="nav-item shrink-0 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-[#8B9EC0] border border-transparent flex items-center gap-2.5 transition-all">
+          <i data-lucide="settings" class="w-4 h-4"></i>
+          <span>الإعدادات</span>
+        </button>
       </nav>
     </aside>
 
     <!-- مساحة عرض الأقسام -->
-    <main class="lg:col-span-9 space-y-6">
+    <main class="lg:col-span-9 xl:col-span-10 space-y-6">
 
-      <!-- ==================== 1. الرئيسية ==================== -->
+      <!-- شريط تنبيه وضع المعاينة (يختفي تلقائياً بعد الاشتراك) -->
+      <div id="previewModeBanner" class="glass-card p-4 border border-amber-400/35 bg-gradient-to-l from-amber-500/10 via-blue-950/50 to-blue-900/25 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-400/35 text-amber-300 flex items-center justify-center shrink-0">
+            <i data-lucide="sparkles" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <p class="text-xs sm:text-sm font-black text-white">أنت الآن في وضع المعاينة (بيانات عينة افتراضية)</p>
+            <p class="text-[11px] sm:text-xs text-[#8B9EC0]">تصفح كل الأقسام بحرية، وعند الاشتراك سيُفتح لك إدخال وتعديل بيانات فريقك وحراسك بالكامل.</p>
+          </div>
+        </div>
+        <button type="button" onclick="switchSection('subscriptions')" class="btn-glow px-5 py-2.5 rounded-xl text-xs font-black text-white shrink-0">
+          اشترك الآن وافتح كل المزايا
+        </button>
+      </div>
+
+      <!-- ==================== 1. الرئيسية (تصميم احترافي مطابق للصورة) ==================== -->
       <section id="sec-overview" class="space-y-6">
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <div class="glass-card p-5">
-            <p class="text-xs text-[#8B9EC0]">إجمالي الحراس</p>
-            <p id="kpiTotalGks" class="text-3xl font-black text-white mt-1">0</p>
+
+        <!-- الصف الأول: النشاط والأداء الأسبوعي + الأفضل هذا الأسبوع -->
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
+
+          <!-- بطاقة النشاط والأداء الأسبوعي (يمين) -->
+          <div class="glass-card xl:col-span-8 p-6 flex flex-col justify-between space-y-6">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <h2 class="text-lg sm:text-xl font-black text-white">النشاط والأداء الأسبوعي</h2>
+                <p class="text-xs text-[#8B9EC0] mt-1">معدل التصديات والجاهزية البدنية عبر وحدات الأسبوع</p>
+              </div>
+              <span class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#0B152E] border border-blue-500/30 text-blue-300 inline-flex items-center gap-1.5">
+                <span>الشوط الأول</span>
+                <i data-lucide="check" class="w-3.5 h-3.5"></i>
+              </span>
+            </div>
+
+            <!-- الرسم البياني العمودي -->
+            <div class="grid grid-cols-9 gap-2 sm:gap-4 items-end h-52 pt-4 px-1 border-b border-blue-500/10 pb-3">
+              <div class="flex flex-col items-center gap-2 h-full justify-end">
+                <div class="w-4 sm:w-5 rounded-full bar-track" style="height: 55%;"></div>
+                <span class="text-[10px] sm:text-[11px] text-[#8B9EC0]">الأسبوع 3</span>
+              </div>
+              <div class="flex flex-col items-center gap-2 h-full justify-end">
+                <div class="w-4 sm:w-5 rounded-full bar-track" style="height: 72%;"></div>
+                <span class="text-[10px] sm:text-[11px] text-[#8B9EC0]">الأسبوع 2</span>
+              </div>
+              <div class="flex flex-col items-center gap-2 h-full justify-end">
+                <div class="w-4 sm:w-5 rounded-full bar-track" style="height: 40%;"></div>
+                <span class="text-[10px] sm:text-[11px] text-[#8B9EC0]">الجمعة</span>
+              </div>
+              <div class="flex flex-col items-center gap-2 h-full justify-end">
+                <div class="w-4 sm:w-5 rounded-full bar-track" style="height: 62%;"></div>
+                <span class="text-[10px] sm:text-[11px] text-[#8B9EC0]">الخميس</span>
+              </div>
+              <div class="flex flex-col items-center gap-2 h-full justify-end">
+                <div class="w-4 sm:w-5 rounded-full bar-active" style="height: 92%;"></div>
+                <span class="text-[10px] sm:text-[11px] text-blue-300 font-bold">الأربعاء</span>
+              </div>
+              <div class="flex flex-col items-center gap-2 h-full justify-end">
+                <div class="w-4 sm:w-5 rounded-full bar-track" style="height: 50%;"></div>
+                <span class="text-[10px] sm:text-[11px] text-[#8B9EC0]">الثلاثاء</span>
+              </div>
+              <div class="flex flex-col items-center gap-2 h-full justify-end">
+                <div class="w-4 sm:w-5 rounded-full bar-track" style="height: 32%;"></div>
+                <span class="text-[10px] sm:text-[11px] text-[#8B9EC0]">الإثنين</span>
+              </div>
+              <div class="flex flex-col items-center gap-2 h-full justify-end">
+                <div class="w-4 sm:w-5 rounded-full bar-track" style="height: 46%;"></div>
+                <span class="text-[10px] sm:text-[11px] text-[#8B9EC0]">الأحد</span>
+              </div>
+              <div class="flex flex-col items-center gap-2 h-full justify-end">
+                <div class="w-4 sm:w-5 rounded-full bar-track" style="height: 60%;"></div>
+                <span class="text-[10px] sm:text-[11px] text-[#8B9EC0]">السبت</span>
+              </div>
+            </div>
           </div>
-          <div class="glass-card p-5">
-            <p class="text-xs text-[#8B9EC0]">الحضور اليوم</p>
-            <p id="kpiAttendance" class="text-3xl font-black text-emerald-300 mt-1">0%</p>
-          </div>
-          <div class="glass-card p-5">
-            <p class="text-xs text-[#8B9EC0]">جاهزية بدنية</p>
-            <p id="kpiPhysical" class="text-3xl font-black text-blue-300 mt-1">0%</p>
-          </div>
-          <div class="glass-card p-5">
-            <p class="text-xs text-[#8B9EC0]">إصابات / تأهيل</p>
-            <p id="kpiInjured" class="text-3xl font-black text-amber-300 mt-1">0</p>
+
+          <!-- بطاقة الأفضل هذا الأسبوع (يسار) -->
+          <div class="spotlight-card xl:col-span-4 p-6 flex flex-col justify-between relative overflow-hidden">
+            <div class="flex items-center justify-between">
+              <div class="w-8 h-10 rounded-xl bg-gradient-to-b from-blue-400 to-blue-600 text-white font-black text-sm flex items-center justify-center shadow-[0_0_20px_rgba(59,130,246,0.65)]">
+                1
+              </div>
+              <span class="px-3.5 py-1 rounded-full text-xs font-bold bg-[#0B152E]/80 border border-blue-400/35 text-blue-200">
+                الأفضل هذا الأسبوع
+              </span>
+            </div>
+
+            <div class="flex items-end justify-between gap-4 pt-8">
+              <div class="space-y-3 z-10">
+                <div>
+                  <h3 id="spotlightName" class="text-xl sm:text-2xl font-black text-white leading-tight">كابتن يوسف الشناوي</h3>
+                  <p id="spotlightStats" class="text-xs text-blue-200/80 mt-1">حارس مرمى أساسي • تقييم 89</p>
+                </div>
+                <button type="button" onclick="switchSection('admin')" class="btn-glow px-5 py-2 rounded-full text-xs font-black text-white inline-flex items-center gap-2">
+                  <span>عرض الملف</span>
+                  <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+
+              <!-- مجسم أيقونة الحارس المتوهجة -->
+              <div class="shrink-0 flex flex-col items-center opacity-90">
+                <div class="w-12 h-12 rounded-full bg-gradient-to-b from-blue-300 to-blue-700 shadow-[0_0_25px_rgba(96,165,250,0.65)] mb-2"></div>
+                <div class="w-24 h-20 rounded-t-[44px] bg-gradient-to-b from-blue-500/80 to-blue-950/30 border-t border-blue-300/40 relative overflow-hidden">
+                  <div class="absolute inset-x-4 top-2 h-6 border-b border-blue-200/35 rounded-b-full"></div>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div class="glass-card p-6 space-y-3">
-            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-500/15 text-amber-300 border border-amber-400/30">
-              <i data-lucide="trophy" class="w-3.5 h-3.5"></i>
-              أفضل حارس هذا الأسبوع
-            </span>
-            <h2 id="spotlightName" class="text-2xl font-black text-white">—</h2>
-            <p id="spotlightStats" class="text-xs text-[#8B9EC0] leading-relaxed">أضف حراساً من الجانب الإداري لعرض التقييم الأسبوعي تلقائياً.</p>
+        <!-- الصف الثاني: 3 بطاقات متساوية -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+
+          <!-- 1. وحدة تدريبية مميزة -->
+          <div class="glass-card p-6 flex flex-col justify-between relative overflow-hidden">
+            <div class="flex items-start justify-between gap-4">
+              <div class="space-y-2">
+                <span class="text-xs text-[#8B9EC0] font-semibold">وحدة تدريبية مميزة</span>
+                <h3 class="text-xl font-black text-white leading-snug">التصديات<br />والكرات العرضية</h3>
+              </div>
+              <!-- كرة مضيئة SVG -->
+              <div class="w-20 h-20 rounded-full bg-gradient-to-br from-blue-300 via-blue-500 to-indigo-900 shadow-[0_0_32px_rgba(59,130,246,0.55)] flex items-center justify-center shrink-0 mt-2">
+                <svg viewBox="0 0 64 64" class="w-16 h-16 opacity-85">
+                  <polygon points="32,18 44,27 39,41 25,41 20,27" fill="#0B132B" />
+                  <line x1="32" y1="18" x2="32" y2="4" stroke="#0B132B" stroke-width="2.5" />
+                  <line x1="44" y1="27" x2="58" y2="21" stroke="#0B132B" stroke-width="2.5" />
+                  <line x1="39" y1="41" x2="49" y2="55" stroke="#0B132B" stroke-width="2.5" />
+                  <line x1="25" y1="41" x2="15" y2="55" stroke="#0B132B" stroke-width="2.5" />
+                  <line x1="20" y1="27" x2="6" y2="21" stroke="#0B132B" stroke-width="2.5" />
+                </svg>
+              </div>
+            </div>
+            <div class="pt-6 flex justify-end">
+              <button type="button" onclick="switchSection('tactical')" class="px-5 py-2 rounded-full text-xs font-bold bg-[#0B152E] border border-blue-500/30 text-blue-200 hover:bg-blue-600/25 hover:text-white transition-colors">
+                التفاصيل
+              </button>
+            </div>
           </div>
 
-          <div class="glass-card p-6 space-y-3">
-            <h3 class="text-base font-black text-white flex items-center gap-2">
-              <i data-lucide="calendar" class="w-4 h-4 text-blue-400"></i>
-              جدول الوحدة التدريبية اليوم
-            </h3>
-            <ul class="space-y-2 text-xs text-slate-200">
-              <li class="flex justify-between p-2.5 rounded-xl bg-[#0A1124]">
-                <span>إحماء ومرونة + رد فعل</span>
-                <span class="text-blue-300 font-bold">20 دقيقة</span>
-              </li>
-              <li class="flex justify-between p-2.5 rounded-xl bg-[#0A1124]">
-                <span>تصديات عرضية + 1 ضد 1</span>
-                <span class="text-blue-300 font-bold">35 دقيقة</span>
-              </li>
-              <li class="flex justify-between p-2.5 rounded-xl bg-[#0A1124]">
-                <span>تهدئة وتقييم ذهني</span>
-                <span class="text-blue-300 font-bold">15 دقيقة</span>
-              </li>
-            </ul>
+          <!-- 2. إحصائيات التصديات والقدرات (رادار SVG) -->
+          <div class="glass-card p-6 flex flex-col justify-between">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <h3 class="text-base font-black text-white">إحصائيات التصديات والقدرات</h3>
+              <span class="text-[11px] font-bold text-blue-400">تحديث مباشر</span>
+            </div>
+            <div class="flex items-center justify-center py-1">
+              <svg viewBox="0 0 240 190" class="w-full max-w-[235px] h-44">
+                <!-- شبكة سداسية -->
+                <g fill="none" stroke="rgba(96,165,250,0.22)" stroke-width="1">
+                  <polygon points="120,28 172,58 172,118 120,148 68,118 68,58" />
+                  <polygon points="120,48 155,68 155,108 120,128 85,108 85,68" />
+                  <polygon points="120,68 138,78 138,98 120,108 102,98 102,78" />
+                  <line x1="120" y1="28" x2="120" y2="148" />
+                  <line x1="172" y1="58" x2="68" y2="118" />
+                  <line x1="172" y1="118" x2="68" y2="58" />
+                </g>
+                <!-- منطقة القيم -->
+                <polygon points="120,38 164,64 158,112 120,138 78,114 76,62" fill="rgba(59,130,246,0.32)" stroke="#60A5FA" stroke-width="2" />
+                <!-- نقاط القمم -->
+                <g fill="#93C5FD">
+                  <circle cx="120" cy="38" r="3" />
+                  <circle cx="164" cy="64" r="3" />
+                  <circle cx="158" cy="112" r="3" />
+                  <circle cx="120" cy="138" r="3" />
+                  <circle cx="78" cy="114" r="3" />
+                  <circle cx="76" cy="62" r="3" />
+                </g>
+                <!-- التسميات -->
+                <g fill="#94A3B8" font-size="9.5" font-family="Cairo, sans-serif" text-anchor="middle">
+                  <text x="120" y="16">الارتداد</text>
+                  <text x="196" y="60">العرضيات</text>
+                  <text x="198" y="124">الانفرادات</text>
+                  <text x="120" y="168">التمرير</text>
+                  <text x="44" y="124">التمركز</text>
+                  <text x="44" y="60">التركيز</text>
+                </g>
+              </svg>
+            </div>
+          </div>
+
+          <!-- 3. المتابعة الفنية السريعة -->
+          <div class="glass-card p-6 flex flex-col items-center justify-center text-center space-y-4">
+            <div class="w-14 h-14 rounded-2xl bg-blue-500/15 border border-blue-400/30 text-blue-300 flex items-center justify-center shadow-[0_0_24px_rgba(59,130,246,0.28)]">
+              <i data-lucide="clipboard-check" class="w-6 h-6"></i>
+            </div>
+            <div class="space-y-1">
+              <h3 class="text-base font-black text-white">المتابعة الفنية السريعة</h3>
+              <p class="text-xs text-[#8B9EC0] leading-relaxed">صدّر تقريراً فورياً أو ابدأ جلسة تقييم جديدة للحراس</p>
+            </div>
+            <div class="flex items-center justify-center gap-2.5 pt-1">
+              <button type="button" onclick="handleQuickSessionAction()" class="btn-glow px-5 py-2 rounded-full text-xs font-black text-white">
+                بدء جلسة
+              </button>
+              <button type="button" onclick="handleQuickExportAction()" class="px-5 py-2 rounded-full text-xs font-bold bg-[#0B152E] border border-blue-500/30 text-blue-200 hover:text-white">
+                تصدير تقرير
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- الصف الثالث: نتائج المباريات الأخيرة + إحصائيات الشوط الأول -->
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
+
+          <!-- نتائج المباريات الأخيرة (يمين) -->
+          <div class="glass-card xl:col-span-7 p-6 space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-base sm:text-lg font-black text-white">نتائج المباريات الأخيرة</h3>
+              <span class="text-xs text-[#8B9EC0] font-semibold">دوري الشباب</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs sm:text-sm text-right">
+                <thead>
+                  <tr class="text-[#8B9EC0] border-b border-blue-500/15">
+                    <th class="pb-3 font-semibold">المباراة</th>
+                    <th class="pb-3 font-semibold text-center">النتيجة</th>
+                    <th class="pb-3 font-semibold text-center">التصديات</th>
+                    <th class="pb-3 font-semibold text-left">الشباك</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-blue-500/10">
+                  <tr>
+                    <td class="py-3.5 font-extrabold text-white">الأهلي × الزمالك</td>
+                    <td class="py-3.5 text-center font-bold text-blue-300">2 - 0</td>
+                    <td class="py-3.5 text-center text-slate-300">6 تصديات</td>
+                    <td class="py-3.5 text-left">
+                      <span class="px-3 py-1 rounded-full text-[11px] font-bold bg-blue-500/15 text-blue-300 border border-blue-400/35">نظيفة</span>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td class="py-3.5 font-extrabold text-white">الاتحاد × بيراميدز</td>
+                    <td class="py-3.5 text-center font-bold text-blue-300">1 - 1</td>
+                    <td class="py-3.5 text-center text-slate-300">4 تصديات</td>
+                    <td class="py-3.5 text-left">
+                      <span class="px-3 py-1 rounded-full text-[11px] font-bold bg-slate-700/40 text-slate-300 border border-slate-500/30">هدف</span>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td class="py-3.5 font-extrabold text-white">إنبي × الإسماعيلي</td>
+                    <td class="py-3.5 text-center font-bold text-blue-300">3 - 0</td>
+                    <td class="py-3.5 text-center text-slate-300">5 تصديات</td>
+                    <td class="py-3.5 text-left">
+                      <span class="px-3 py-1 rounded-full text-[11px] font-bold bg-blue-500/15 text-blue-300 border border-blue-400/35">نظيفة</span>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- إحصائيات الشوط الأول (يسار) -->
+          <div class="glass-card xl:col-span-5 p-6 flex flex-col justify-between space-y-5">
+            <div class="flex items-center justify-between">
+              <h3 class="text-base sm:text-lg font-black text-white">إحصائيات الشوط الأول</h3>
+              <span class="px-3 py-1 rounded-full text-[11px] font-bold bg-[#0B152E] border border-blue-500/25 text-[#8B9EC0]">آخر 6 أسابيع</span>
+            </div>
+            <div class="grid grid-cols-6 gap-3 items-end h-40 pt-3 px-2">
+              <div class="flex flex-col items-center gap-2 h-full justify-end">
+                <div class="w-3.5 sm:w-4 rounded-full bar-active" style="height: 82%;"></div>
+                <span class="text-[11px] text-[#8B9EC0]">أ6</span>
+              </div>
+              <div class="flex flex-col items-center gap-2 h-full justify-end">
+                <div class="w-3.5 sm:w-4 rounded-full bar-active" style="height: 68%;"></div>
+                <span class="text-[11px] text-[#8B9EC0]">أ5</span>
+              </div>
+              <div class="flex flex-col items-center gap-2 h-full justify-end">
+                <div class="w-3.5 sm:w-4 rounded-full bar-active" style="height: 92%;"></div>
+                <span class="text-[11px] text-[#8B9EC0]">أ4</span>
+              </div>
+              <div class="flex flex-col items-center gap-2 h-full justify-end">
+                <div class="w-3.5 sm:w-4 rounded-full bar-active" style="height: 55%;"></div>
+                <span class="text-[11px] text-[#8B9EC0]">أ3</span>
+              </div>
+              <div class="flex flex-col items-center gap-2 h-full justify-end">
+                <div class="w-3.5 sm:w-4 rounded-full bar-active" style="height: 70%;"></div>
+                <span class="text-[11px] text-[#8B9EC0]">أ2</span>
+              </div>
+              <div class="flex flex-col items-center gap-2 h-full justify-end">
+                <div class="w-3.5 sm:w-4 rounded-full bar-active" style="height: 44%;"></div>
+                <span class="text-[11px] text-[#8B9EC0]">أ1</span>
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -199,10 +486,15 @@
       <!-- ==================== 2. الجانب الإداري ==================== -->
       <section id="sec-admin" class="hidden space-y-6">
         <div class="glass-card p-6 space-y-4">
-          <h2 class="text-lg font-black text-white flex items-center gap-2">
-            <i data-lucide="user-plus" class="w-5 h-5 text-blue-400"></i>
-            إضافة حارس جديد
-          </h2>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-lg font-black text-white flex items-center gap-2">
+              <i data-lucide="user-plus" class="w-5 h-5 text-blue-400"></i>
+              إضافة حارس جديد
+            </h2>
+            <span class="section-demo-badge text-[11px] font-bold px-3 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-400/30">
+              معاينة فقط قبل الاشتراك
+            </span>
+          </div>
           <form onsubmit="addGoalkeeper(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-3">
             <input id="gkName" type="text" required placeholder="اسم الحارس" class="input-field sm:col-span-4" />
             <input id="gkAge" type="number" min="8" max="45" required placeholder="السن" class="input-field sm:col-span-2" />
@@ -227,7 +519,10 @@
       <section id="sec-technical" class="hidden space-y-6">
         <div class="glass-card p-6 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-3">
-            <h2 class="text-lg font-black text-white">التقييم الفني للمهارات الأساسية</h2>
+            <div>
+              <h2 class="text-lg font-black text-white">التقييم الفني للمهارات الأساسية</h2>
+              <p class="text-xs text-[#8B9EC0]">تقييم مسك الكرة، الارتماء، العرضيات، واللعب بالقدمين.</p>
+            </div>
             <select id="techGkSelect" onchange="renderTechnicalForm()" class="input-field max-w-xs"></select>
           </div>
           <div id="technicalFormBody" class="space-y-4"></div>
@@ -238,7 +533,10 @@
       <section id="sec-physical" class="hidden space-y-6">
         <div class="glass-card p-6 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-3">
-            <h2 class="text-lg font-black text-white">القياسات البدنية</h2>
+            <div>
+              <h2 class="text-lg font-black text-white">القياسات البدنية</h2>
+              <p class="text-xs text-[#8B9EC0]">الوثب العمودي، السرعة، زمن رد الفعل، ومؤشر الرشاقة.</p>
+            </div>
             <select id="physGkSelect" onchange="renderPhysicalForm()" class="input-field max-w-xs"></select>
           </div>
           <div id="physicalFormBody" class="space-y-4"></div>
@@ -249,7 +547,10 @@
       <section id="sec-mental" class="hidden space-y-6">
         <div class="glass-card p-6 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-3">
-            <h2 class="text-lg font-black text-white">مقياس الجاهزية الذهنية والنفسية</h2>
+            <div>
+              <h2 class="text-lg font-black text-white">مقياس الجاهزية الذهنية والنفسية</h2>
+              <p class="text-xs text-[#8B9EC0]">قياس التركيز، الثقة، النوم، والهدوء تحت الضغط.</p>
+            </div>
             <select id="mentalGkSelect" onchange="renderMentalForm()" class="input-field max-w-xs"></select>
           </div>
           <div id="mentalFormBody" class="space-y-4"></div>
@@ -260,7 +561,10 @@
       <section id="sec-analysis" class="hidden space-y-6">
         <div class="glass-card p-6 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-3">
-            <h2 class="text-lg font-black text-white">تحليل أداء المباريات</h2>
+            <div>
+              <h2 class="text-lg font-black text-white">تحليل أداء المباريات</h2>
+              <p class="text-xs text-[#8B9EC0]">متابعة التسديدات، التصديات، الشباك النظيفة، ودقة التمرير.</p>
+            </div>
             <select id="analysisGkSelect" onchange="renderAnalysisForm()" class="input-field max-w-xs"></select>
           </div>
           <div id="analysisFormBody" class="space-y-4"></div>
@@ -304,39 +608,172 @@
           </div>
         </div>
       </section>
+
+      <!-- ==================== 8. الاشتراكات والترقية ==================== -->
+      <section id="sec-subscriptions" class="hidden space-y-6">
+        <!-- حالة الاشتراك الحالي -->
+        <div class="glass-card p-6 flex flex-wrap items-center justify-between gap-4">
+          <div class="space-y-1">
+            <span class="text-xs text-[#8B9EC0] font-semibold">حالة اشتراكك الحالية</span>
+            <h2 id="currentPlanTitle" class="text-xl font-black text-white">وضع المعاينة المجانية (غير مشترك)</h2>
+            <p id="currentPlanDates" class="text-xs text-blue-300">اشترك في إحدى الباقات أدناه لفتح الإضافة والتعديل وإدخال بيانات حراسك.</p>
+          </div>
+          <button id="cancelSubBtn" type="button" onclick="resetToPreviewMode()" class="hidden px-4 py-2 rounded-xl text-xs font-bold bg-rose-500/15 border border-rose-400/30 text-rose-200 hover:text-white">
+            الرجوع لوضع المعاينة
+          </button>
+        </div>
+
+        <!-- باقات الاشتراك -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <!-- الباقة الشهرية -->
+          <div class="glass-card p-6 flex flex-col justify-between space-y-5">
+            <div class="space-y-3">
+              <span class="inline-block px-3 py-1 rounded-full text-[11px] font-bold bg-blue-500/15 text-blue-300 border border-blue-400/30">باقة البداية</span>
+              <h3 class="text-xl font-black text-white">الباقة الشهرية</h3>
+              <p class="text-3xl font-black text-white">250 <span class="text-xs font-semibold text-[#8B9EC0]">ج.م / شهر</span></p>
+              <ul class="space-y-2 text-xs text-slate-300 pt-2">
+                <li class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 text-blue-400"></i>إضافة وتعديل حتى 10 حراس</li>
+                <li class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 text-blue-400"></i>فتح جميع الأقسام الـ 7 بالكامل</li>
+                <li class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 text-blue-400"></i>تصدير البوردة التكتيكية PNG</li>
+              </ul>
+            </div>
+            <button type="button" onclick="activateSubscription('الباقة الشهرية', 30)" class="w-full py-3 rounded-xl text-xs font-black bg-[#0B152E] border border-blue-400/40 text-blue-200 hover:bg-blue-600 hover:text-white transition-all">
+              اختيار وتفعيل الباقة
+            </button>
+          </div>
+
+          <!-- الباقة الربع سنوية (الأكثر طلباً) -->
+          <div class="spotlight-card p-6 flex flex-col justify-between space-y-5 relative">
+            <span class="absolute top-4 left-4 px-3 py-1 rounded-full text-[10px] font-black bg-amber-400 text-slate-950">الأكثر طلباً</span>
+            <div class="space-y-3">
+              <span class="inline-block px-3 py-1 rounded-full text-[11px] font-bold bg-blue-500/25 text-blue-200 border border-blue-300/40">باقة المحترفين</span>
+              <h3 class="text-xl font-black text-white">الباقة الربع سنوية (3 شهور)</h3>
+              <p class="text-3xl font-black text-white">650 <span class="text-xs font-semibold text-blue-200/80">ج.م / 3 شهور</span></p>
+              <ul class="space-y-2 text-xs text-blue-50 pt-2">
+                <li class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 text-blue-300"></i>عدد غير محدود من الحراس</li>
+                <li class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 text-blue-300"></i>تحليل أداء وتقارير متقدمة</li>
+                <li class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 text-blue-300"></i>البوردة التكتيكية + حفظ الوحدات</li>
+                <li class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 text-blue-300"></i>دعم فني مباشر عبر واتساب</li>
+              </ul>
+            </div>
+            <button type="button" onclick="activateSubscription('الباقة الربع سنوية', 90)" class="btn-glow w-full py-3 rounded-xl text-xs font-black text-white">
+              اشترك الآن في باقة المحترفين
+            </button>
+          </div>
+
+          <!-- الباقة السنوية -->
+          <div class="glass-card p-6 flex flex-col justify-between space-y-5">
+            <div class="space-y-3">
+              <span class="inline-block px-3 py-1 rounded-full text-[11px] font-bold bg-indigo-500/15 text-indigo-300 border border-indigo-400/30">أندية وأكاديميات</span>
+              <h3 class="text-xl font-black text-white">الباقة السنوية</h3>
+              <p class="text-3xl font-black text-white">2200 <span class="text-xs font-semibold text-[#8B9EC0]">ج.م / سنة</span></p>
+              <ul class="space-y-2 text-xs text-slate-300 pt-2">
+                <li class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 text-indigo-400"></i>كل مميزات باقة المحترفين</li>
+                <li class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 text-indigo-400"></i>إدارة أكثر من فئة (رجالي + نسائي)</li>
+                <li class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 text-indigo-400"></i>أولوية في التحديثات والميزات الجديدة</li>
+              </ul>
+            </div>
+            <button type="button" onclick="activateSubscription('الباقة السنوية', 365)" class="w-full py-3 rounded-xl text-xs font-black bg-[#0B152E] border border-indigo-400/40 text-indigo-200 hover:bg-indigo-600 hover:text-white transition-all">
+              اختيار الباقة السنوية
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 9. الإعدادات (حساب المدرب والاشتراك) ==================== -->
+      <section id="sec-settings" class="hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- تعديل بيانات الحساب -->
+          <div class="glass-card p-6 space-y-4">
+            <h2 class="text-lg font-black text-white flex items-center gap-2">
+              <i data-lucide="user-cog" class="w-5 h-5 text-blue-400"></i>
+              بيانات حساب المدرب
+            </h2>
+            <form onsubmit="saveCoachProfile(event)" class="space-y-4">
+              <div>
+                <label class="block text-xs font-bold text-[#8B9EC0] mb-1">اسم المستخدم / المدرب</label>
+                <input id="setCoachName" type="text" required placeholder="مثال: كابتن أحمد علي" class="input-field" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-[#8B9EC0] mb-1">البريد الإلكتروني</label>
+                <input id="setCoachEmail" type="email" disabled class="input-field opacity-70 cursor-not-allowed" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-[#8B9EC0] mb-1">تغيير كلمة المرور (اختياري)</label>
+                <input id="setCoachPassword" type="password" minlength="6" placeholder="أدخل كلمة مرور جديدة" class="input-field" />
+              </div>
+              <button type="submit" class="btn-glow px-6 py-2.5 rounded-xl text-xs sm:text-sm font-black text-white">
+                حفظ التغييرات
+              </button>
+            </form>
+          </div>
+
+          <!-- ملخص الاشتراك وتاريخه -->
+          <div class="glass-card p-6 space-y-4">
+            <h2 class="text-lg font-black text-white flex items-center gap-2">
+              <i data-lucide="credit-card" class="w-5 h-5 text-blue-400"></i>
+              تفاصيل وتاريخ الاشتراك
+            </h2>
+            <div class="space-y-3 text-xs sm:text-sm">
+              <div class="flex justify-between p-3.5 rounded-xl bg-[#080F22] border border-blue-500/15">
+                <span class="text-[#8B9EC0]">الحالة الحالية</span>
+                <span id="setSubStatus" class="font-black text-amber-300">معاينة مجانية</span>
+              </div>
+              <div class="flex justify-between p-3.5 rounded-xl bg-[#080F22] border border-blue-500/15">
+                <span class="text-[#8B9EC0]">الباقة</span>
+                <span id="setSubPlan" class="font-bold text-white">—</span>
+              </div>
+              <div class="flex justify-between p-3.5 rounded-xl bg-[#080F22] border border-blue-500/15">
+                <span class="text-[#8B9EC0]">تاريخ بداية الاشتراك</span>
+                <span id="setSubStart" class="font-bold text-slate-200">—</span>
+              </div>
+              <div class="flex justify-between p-3.5 rounded-xl bg-[#080F22] border border-blue-500/15">
+                <span class="text-[#8B9EC0]">تاريخ انتهاء الاشتراك</span>
+                <span id="setSubEnd" class="font-bold text-slate-200">—</span>
+              </div>
+            </div>
+            <div class="pt-2">
+              <button type="button" onclick="switchSection('subscriptions')" class="w-full py-2.5 rounded-xl text-xs font-black bg-blue-500/15 border border-blue-400/35 text-blue-200 hover:bg-blue-600 hover:text-white transition-all">
+                إدارة أو ترقية الاشتراك
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
     </main>
   </div>
 
   <script>
     const GK_DATA_KEY = 'gk_dashboard_players_v1';
     const AUTH_SESSION_KEY = 'gk_auth_session';
+    const SUBSCRIPTION_KEY = 'gk_coach_subscription_v1';
 
     const DEFAULT_PLAYERS = [
       {
         id: 'gk-1',
-        name: 'عمر خالد',
+        name: 'كابتن يوسف الشناوي',
         age: 22,
         height: 189,
         foot: 'اليمنى',
         attendance: 'حاضر',
         medical: 'جاهز',
-        tech: { handling: 85, diving: 82, aerial: 78, footwork: 80, oneVone: 84, positioning: 83, notes: 'تركيز عالٍ في الكرات القريبة.' },
-        phys: { jump: 64, sprint10: 1.78, sprint30: 4.12, reaction: 0.23, agility: 86 },
-        mental: { focus: 8, confidence: 9, sleep: 8, calm: 8, leadership: 9 },
-        analysis: { shotsFaced: 42, saves: 35, cleanSheets: 6, passAcc: 84 },
+        tech: { handling: 89, diving: 87, aerial: 84, footwork: 82, oneVone: 88, positioning: 86, notes: 'بيانات عينة: تركيز عالٍ ورد فعل سريع في الكرات القريبة.' },
+        phys: { jump: 65, sprint10: 1.76, sprint30: 4.10, reaction: 0.22, agility: 89 },
+        mental: { focus: 9, confidence: 9, sleep: 8, calm: 8, leadership: 9 },
+        analysis: { shotsFaced: 45, saves: 39, cleanSheets: 7, passAcc: 86 },
       },
       {
         id: 'gk-2',
-        name: 'يوسف محمود',
+        name: 'عمر خالد (عينة)',
         age: 20,
         height: 186,
         foot: 'اليسرى',
         attendance: 'حاضر',
         medical: 'جاهز',
-        tech: { handling: 79, diving: 84, aerial: 75, footwork: 82, oneVone: 80, positioning: 77, notes: 'يحتاج تطوير توقيت الخروج للعرضيات.' },
-        phys: { jump: 61, sprint10: 1.82, sprint30: 4.21, reaction: 0.25, agility: 82 },
-        mental: { focus: 7, confidence: 8, sleep: 7, calm: 7, leadership: 7 },
-        analysis: { shotsFaced: 31, saves: 24, cleanSheets: 4, passAcc: 80 },
+        tech: { handling: 81, diving: 84, aerial: 77, footwork: 83, oneVone: 80, positioning: 79, notes: 'بيانات عينة: يحتاج تطوير توقيت الخروج للعرضيات.' },
+        phys: { jump: 61, sprint10: 1.82, sprint30: 4.21, reaction: 0.25, agility: 83 },
+        mental: { focus: 8, confidence: 8, sleep: 7, calm: 7, leadership: 8 },
+        analysis: { shotsFaced: 31, saves: 25, cleanSheets: 4, passAcc: 81 },
       },
     ];
 
@@ -348,6 +785,92 @@
         return structuredClone(DEFAULT_PLAYERS);
       }
     })();
+
+    let subscription = (() => {
+      try {
+        const raw = localStorage.getItem(SUBSCRIPTION_KEY);
+        return raw ? JSON.parse(raw) : { active: false, planName: '', startDate: '', endDate: '' };
+      } catch (_) {
+        return { active: false, planName: '', startDate: '', endDate: '' };
+      }
+    })();
+
+    function isSubscribed() {
+      return !!(subscription && subscription.active);
+    }
+
+    function requireSubscription() {
+      if (isSubscribed()) return true;
+      document.getElementById('upgradeModal').classList.remove('hidden');
+      lucide.createIcons();
+      return false;
+    }
+
+    function closeUpgradeModal() {
+      document.getElementById('upgradeModal').classList.add('hidden');
+    }
+
+    function goToUpgradeFromModal() {
+      closeUpgradeModal();
+      switchSection('subscriptions');
+    }
+
+    function updateSubscriptionUI() {
+      const active = isSubscribed();
+      const banner = document.getElementById('previewModeBanner');
+      const pill = document.getElementById('subStatusPill');
+      const cancelBtn = document.getElementById('cancelSubBtn');
+      const demoBadges = document.querySelectorAll('.section-demo-badge');
+
+      banner.classList.toggle('hidden', active);
+      cancelBtn.classList.toggle('hidden', !active);
+      demoBadges.forEach(b => b.classList.toggle('hidden', active));
+
+      if (active) {
+        pill.className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-500/15 text-emerald-300 border border-emerald-400/35 flex items-center gap-1.5';
+        pill.innerHTML = `<i data-lucide="crown" class="w-3.5 h-3.5"></i><span>مشترك • ${subscription.planName}</span>`;
+        document.getElementById('currentPlanTitle').textContent = `اشتراك نشط: ${subscription.planName}`;
+        document.getElementById('currentPlanDates').textContent = `تاريخ البداية: ${subscription.startDate} • تاريخ الانتهاء: ${subscription.endDate}`;
+        document.getElementById('setSubStatus').textContent = 'نشط ومفعّل';
+        document.getElementById('setSubStatus').className = 'font-black text-emerald-300';
+        document.getElementById('setSubPlan').textContent = subscription.planName;
+        document.getElementById('setSubStart').textContent = subscription.startDate;
+        document.getElementById('setSubEnd').textContent = subscription.endDate;
+      } else {
+        pill.className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-amber-500/15 text-amber-300 border border-amber-400/35 flex items-center gap-1.5';
+        pill.innerHTML = `<i data-lucide="eye" class="w-3.5 h-3.5"></i><span>معاينة مجانية</span>`;
+        document.getElementById('currentPlanTitle').textContent = 'وضع المعاينة المجانية (غير مشترك)';
+        document.getElementById('currentPlanDates').textContent = 'اشترك في إحدى الباقات أدناه لفتح الإضافة والتعديل وإدخال بيانات حراسك.';
+        document.getElementById('setSubStatus').textContent = 'معاينة مجانية';
+        document.getElementById('setSubStatus').className = 'font-black text-amber-300';
+        document.getElementById('setSubPlan').textContent = 'بدون باقة';
+        document.getElementById('setSubStart').textContent = '—';
+        document.getElementById('setSubEnd').textContent = '—';
+      }
+      lucide.createIcons();
+    }
+
+    function activateSubscription(planName, durationDays) {
+      const start = new Date();
+      const end = new Date(start.getTime() + durationDays * 24 * 60 * 60 * 1000);
+      const fmt = d => d.toLocaleDateString('ar-EG', { year: 'numeric', month: 'long', day: 'numeric' });
+      subscription = {
+        active: true,
+        planName,
+        startDate: fmt(start),
+        endDate: fmt(end),
+      };
+      localStorage.setItem(SUBSCRIPTION_KEY, JSON.stringify(subscription));
+      updateSubscriptionUI();
+      showToast(`مبروك! تم تفعيل ${planName} وفتح كل المزايا بالكامل.`);
+    }
+
+    function resetToPreviewMode() {
+      subscription = { active: false, planName: '', startDate: '', endDate: '' };
+      localStorage.setItem(SUBSCRIPTION_KEY, JSON.stringify(subscription));
+      updateSubscriptionUI();
+      showToast('تم الرجوع إلى وضع المعاينة المجانية.');
+    }
 
     function savePlayers() {
       localStorage.setItem(GK_DATA_KEY, JSON.stringify(players));
@@ -363,7 +886,7 @@
       setTimeout(() => {
         el.style.opacity = '0';
         setTimeout(() => el.remove(), 300);
-      }, 2200);
+      }, 2400);
     }
 
     function logoutCoach() {
@@ -372,12 +895,24 @@
     }
 
     function switchSection(name) {
-      ['overview', 'admin', 'technical', 'physical', 'mental', 'analysis', 'tactical'].forEach(sec => {
-        document.getElementById(`sec-${sec}`).classList.toggle('hidden', sec !== name);
-        document.getElementById(`nav-${sec}`).classList.toggle('active', sec === name);
+      ['overview', 'admin', 'technical', 'physical', 'mental', 'analysis', 'tactical', 'subscriptions', 'settings'].forEach(sec => {
+        const panel = document.getElementById(`sec-${sec}`);
+        const nav = document.getElementById(`nav-${sec}`);
+        if (panel) panel.classList.toggle('hidden', sec !== name);
+        if (nav) nav.classList.toggle('active', sec === name);
       });
       if (name === 'tactical') resizeCanvas();
       lucide.createIcons();
+    }
+
+    function handleQuickSessionAction() {
+      if (!requireSubscription()) return;
+      switchSection('technical');
+    }
+
+    function handleQuickExportAction() {
+      if (!requireSubscription()) return;
+      showToast('تم تجهيز التقرير الفني للفريق بنجاح!');
     }
 
     function syncPlayerSelects() {
@@ -389,29 +924,18 @@
     }
 
     function renderOverview() {
-      document.getElementById('kpiTotalGks').textContent = players.length;
-      const present = players.filter(p => p.attendance === 'حاضر').length;
-      const injured = players.filter(p => p.medical !== 'جاهز').length;
-      const attPct = players.length ? Math.round((present / players.length) * 100) : 0;
-      const physAvg = players.length
-        ? Math.round(players.reduce((s, p) => s + Number(p.phys.agility || 80), 0) / players.length)
-        : 0;
-
-      document.getElementById('kpiAttendance').textContent = `${attPct}%`;
-      document.getElementById('kpiPhysical').textContent = `${physAvg}%`;
-      document.getElementById('kpiInjured').textContent = injured;
-
       if (players.length) {
         const top = [...players].sort((a, b) => (b.tech.handling + b.tech.diving) - (a.tech.handling + a.tech.diving))[0];
+        const rating = Math.round((top.tech.handling + top.tech.diving + top.tech.oneVone) / 3);
         document.getElementById('spotlightName').textContent = top.name;
-        document.getElementById('spotlightStats').textContent =
-          `السن: ${top.age} سنة • الطول: ${top.height} سم • الشباك النظيفة: ${top.analysis.cleanSheets} • نسبة التصدي: ${top.analysis.shotsFaced ? Math.round((top.analysis.saves / top.analysis.shotsFaced) * 100) : 0}%`;
+        document.getElementById('spotlightStats').textContent = `حارس مرمى أساسي • تقييم ${rating}`;
       }
     }
 
     // ==================== 2. Admin ====================
     function addGoalkeeper(e) {
       e.preventDefault();
+      if (!requireSubscription()) return;
       players.push({
         id: 'gk-' + Date.now(),
         name: document.getElementById('gkName').value.trim(),
@@ -432,6 +956,7 @@
     }
 
     function updateAttendance(id, status) {
+      if (!requireSubscription()) { renderAdminList(); return; }
       const p = players.find(x => x.id === id);
       if (p) p.attendance = status;
       savePlayers();
@@ -439,6 +964,7 @@
     }
 
     function updateMedical(id, status) {
+      if (!requireSubscription()) { renderAdminList(); return; }
       const p = players.find(x => x.id === id);
       if (p) p.medical = status;
       savePlayers();
@@ -446,6 +972,7 @@
     }
 
     function deleteGoalkeeper(id) {
+      if (!requireSubscription()) return;
       players = players.filter(x => x.id !== id);
       savePlayers();
       renderAll();
@@ -459,7 +986,7 @@
         return;
       }
       box.innerHTML = players.map(p => `
-        <div class="rounded-2xl bg-[#0A1124] border border-blue-500/15 p-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="rounded-2xl bg-[#080F22] border border-blue-500/15 p-4 flex flex-wrap items-center justify-between gap-3">
           <div>
             <p class="text-sm font-black text-white">${p.name}</p>
             <p class="text-xs text-[#8B9EC0]">${p.age} سنة • ${p.height} سم • القدم المفضلة: ${p.foot}</p>
@@ -504,7 +1031,8 @@
             <span id="techVal-${k}" class="text-blue-300">${p.tech[k]}%</span>
           </div>
           <input type="range" min="40" max="100" value="${p.tech[k]}"
-            oninput="document.getElementById('techVal-${k}').textContent=this.value+'%'; updateTech('${p.id}','${k}',this.value)"
+            onchange="updateTech('${p.id}','${k}',this.value)"
+            oninput="document.getElementById('techVal-${k}').textContent=this.value+'%'"
             class="w-full accent-blue-500" />
         </div>
       `).join('') + `
@@ -515,10 +1043,12 @@
       `;
     }
     function updateTech(id, key, val) {
+      if (!requireSubscription()) { renderTechnicalForm(); return; }
       const p = players.find(x => x.id === id);
       if (p) { p.tech[key] = Number(val); savePlayers(); }
     }
     function updateTechNote(id, val) {
+      if (!requireSubscription()) { renderTechnicalForm(); return; }
       const p = players.find(x => x.id === id);
       if (p) { p.tech.notes = val; savePlayers(); showToast('تم حفظ الملاحظة الفنية'); }
     }
@@ -540,6 +1070,7 @@
       `;
     }
     function updatePhys(id, key, val) {
+      if (!requireSubscription()) { renderPhysicalForm(); return; }
       const p = players.find(x => x.id === id);
       if (p) { p.phys[key] = Number(val); savePlayers(); showToast('تم تحديث القياس البدني'); }
     }
@@ -564,12 +1095,14 @@
             <span id="mentVal-${k}" class="text-indigo-300">${p.mental[k]} / 10</span>
           </div>
           <input type="range" min="1" max="10" value="${p.mental[k]}"
-            oninput="document.getElementById('mentVal-${k}').textContent=this.value+' / 10'; updateMental('${p.id}','${k}',this.value)"
+            onchange="updateMental('${p.id}','${k}',this.value)"
+            oninput="document.getElementById('mentVal-${k}').textContent=this.value+' / 10'"
             class="w-full accent-indigo-500" />
         </div>
       `).join('');
     }
     function updateMental(id, key, val) {
+      if (!requireSubscription()) { renderMentalForm(); return; }
       const p = players.find(x => x.id === id);
       if (p) { p.mental[key] = Number(val); savePlayers(); }
     }
@@ -588,13 +1121,14 @@
           <div><label class="text-xs text-[#8B9EC0]">الشباك النظيفة</label><input type="number" value="${p.analysis.cleanSheets}" onchange="updateAnalysis('${p.id}','cleanSheets',this.value)" class="input-field mt-1" /></div>
           <div><label class="text-xs text-[#8B9EC0]">دقة التمريرات (%)</label><input type="number" value="${p.analysis.passAcc}" onchange="updateAnalysis('${p.id}','passAcc',this.value)" class="input-field mt-1" /></div>
         </div>
-        <div class="p-4 rounded-2xl bg-[#0A1124] border border-blue-500/20 flex items-center justify-between">
+        <div class="p-4 rounded-2xl bg-[#080F22] border border-blue-500/20 flex items-center justify-between">
           <span class="text-sm font-bold text-white">نسبة نجاح التصدي التلقائية</span>
           <span class="text-2xl font-black text-emerald-300">${saveRate}%</span>
         </div>
       `;
     }
     function updateAnalysis(id, key, val) {
+      if (!requireSubscription()) { renderAnalysisForm(); return; }
       const p = players.find(x => x.id === id);
       if (p) { p.analysis[key] = Number(val); savePlayers(); renderAnalysisForm(); showToast('تم تحديث إحصائيات الأداء'); }
     }
@@ -604,7 +1138,13 @@
     const ctx = canvas.getContext('2d');
     let currentTool = 'gk';
     let isDrawing = false;
-    let boardItems = [];
+    let boardItems = [
+      { type: 'gk', x: 75, y: 210 },
+      { type: 'cone', x: 150, y: 150 },
+      { type: 'cone', x: 150, y: 270 },
+      { type: 'player', x: 240, y: 170 },
+      { type: 'ball', x: 215, y: 185 },
+    ];
     let drawPaths = [];
     let activePath = null;
 
@@ -630,7 +1170,6 @@
       ctx.fillStyle = '#0f5132';
       ctx.fillRect(0, 0, w, h);
 
-      // خطوط الملعب
       ctx.strokeStyle = 'rgba(255,255,255,0.65)';
       ctx.lineWidth = 2;
       ctx.strokeRect(16, 16, w - 32, h - 32);
@@ -641,11 +1180,9 @@
       ctx.beginPath();
       ctx.arc(w / 2, h / 2, 48, 0, Math.PI * 2);
       ctx.stroke();
-      // منطقتا الجزاء
       ctx.strokeRect(16, h * 0.25, w * 0.14, h * 0.5);
       ctx.strokeRect(w - 16 - w * 0.14, h * 0.25, w * 0.14, h * 0.5);
 
-      // المسارات المرسومة
       ctx.strokeStyle = '#fde047';
       ctx.lineWidth = 3;
       drawPaths.forEach(path => {
@@ -656,7 +1193,6 @@
         ctx.stroke();
       });
 
-      // العناصر الموضوعة
       boardItems.forEach(item => {
         if (item.type === 'gk') {
           ctx.fillStyle = '#3b82f6';
@@ -685,6 +1221,7 @@
     }
 
     function onStart(e) {
+      if (!requireSubscription()) return;
       const pos = getPos(e);
       if (currentTool === 'draw') {
         isDrawing = true;
@@ -713,6 +1250,7 @@
     });
 
     function clearBoard() {
+      if (!requireSubscription()) return;
       boardItems = [];
       drawPaths = [];
       drawPitch();
@@ -720,11 +1258,44 @@
     }
 
     function exportBoardPng() {
+      if (!requireSubscription()) return;
       const link = document.createElement('a');
       link.download = `gk-session-${Date.now()}.png`;
       link.href = canvas.toDataURL('image/png');
       link.click();
       showToast('تم تصدير الوحدة التدريبية كصورة PNG');
+    }
+
+    // ==================== 9. Coach Profile Settings ====================
+    function hydrateCoachSettings() {
+      try {
+        const raw = localStorage.getItem(AUTH_SESSION_KEY);
+        const s = raw ? JSON.parse(raw) : { name: 'كابتن', email: 'coach@example.com', category: 'men' };
+        const cat = s.category === 'women' ? 'نسائي' : 'رجالي';
+        document.getElementById('categoryBadge').textContent = cat;
+        document.getElementById('coachHeaderMeta').textContent = `مرحباً ${s.name || 'كابتن'} • فئة ${cat}`;
+        document.getElementById('setCoachName').value = s.name || '';
+        document.getElementById('setCoachEmail').value = s.email || '';
+      } catch (_) {}
+    }
+
+    function saveCoachProfile(e) {
+      e.preventDefault();
+      try {
+        const raw = localStorage.getItem(AUTH_SESSION_KEY);
+        const s = raw ? JSON.parse(raw) : { email: 'coach@example.com', category: 'men' };
+        s.name = document.getElementById('setCoachName').value.trim() || s.name;
+        const newPass = document.getElementById('setCoachPassword').value.trim();
+        if (newPass) {
+          s.passwordUpdatedAt = new Date().toISOString();
+          document.getElementById('setCoachPassword').value = '';
+        }
+        localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(s));
+        hydrateCoachSettings();
+        showToast('تم حفظ بيانات حسابك بنجاح!');
+      } catch (_) {
+        showToast('تعذر حفظ البيانات.');
+      }
     }
 
     function renderAll() {
@@ -735,19 +1306,12 @@
       renderPhysicalForm();
       renderMentalForm();
       renderAnalysisForm();
+      updateSubscriptionUI();
       lucide.createIcons();
     }
 
     window.addEventListener('DOMContentLoaded', () => {
-      try {
-        const raw = localStorage.getItem(AUTH_SESSION_KEY);
-        if (raw) {
-          const s = JSON.parse(raw);
-          const cat = s.category === 'women' ? 'نسائي' : 'رجالي';
-          document.getElementById('categoryBadge').textContent = cat;
-          document.getElementById('coachHeaderMeta').textContent = `مرحباً ${s.name || 'كابتن'} • فئة ${cat}`;
-        }
-      } catch (_) {}
+      hydrateCoachSettings();
       renderAll();
     });
   </script>
