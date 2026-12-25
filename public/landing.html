@@ -401,10 +401,38 @@
         if (Array.isArray(data.media) && data.media.length) {
           document.getElementById('galleryGrid').innerHTML = data.media.map(item => {
             if (item.type === 'video') {
+              const rawUrl = (item.url || '').trim();
+              const ytMatch = rawUrl.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([a-zA-Z0-9_-]{11})/);
+              if (ytMatch) {
+                const videoId = ytMatch[1];
+                const thumbUrl = `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`;
+                const embedUrl = `https://www.youtube.com/embed/${videoId}?autoplay=1`;
+                return `
+                  <article class="glass-card overflow-hidden flex flex-col">
+                    <div class="relative h-48 bg-[#0A1124] flex items-center justify-center border-b border-blue-500/15 cursor-pointer group" onclick="playInlineVideo(this, 'iframe', '${embedUrl}')">
+                      <img src="${thumbUrl}" onerror="this.src='https://placehold.co/600x360/0d152c/38bdf8?text=Video+Preview'" alt="${item.title}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+                      <div class="absolute inset-0 bg-black/35 flex items-center justify-center">
+                        <div class="w-14 h-14 rounded-full bg-blue-600/90 border border-blue-200/50 flex items-center justify-center shadow-[0_0_24px_rgba(59,130,246,0.75)] group-hover:scale-110 transition-transform">
+                          <i data-lucide="play" class="w-6 h-6 text-white fill-white mr-0.5"></i>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="p-5 space-y-2 flex-1">
+                      <h3 class="text-base font-extrabold text-white">${item.title}</h3>
+                      <p class="text-xs text-[#8B9EC0] leading-relaxed">${item.desc || ''}</p>
+                    </div>
+                  </article>
+                `;
+              }
               return `
                 <article class="glass-card overflow-hidden flex flex-col">
-                  <div class="relative h-48 bg-[#0A1124] flex items-center justify-center border-b border-blue-500/15">
-                    <video controls preload="metadata" src="${item.url}" poster="https://placehold.co/600x360/0d152c/38bdf8?text=Video" class="w-full h-full object-cover"></video>
+                  <div class="relative h-48 bg-[#0A1124] flex items-center justify-center border-b border-blue-500/15 cursor-pointer group" onclick="playInlineVideo(this, 'video', '${rawUrl}')">
+                    <video preload="metadata" src="${rawUrl}" class="w-full h-full object-cover opacity-85"></video>
+                    <div class="absolute inset-0 bg-black/35 flex items-center justify-center">
+                      <div class="w-14 h-14 rounded-full bg-blue-600/90 border border-blue-200/50 flex items-center justify-center shadow-[0_0_24px_rgba(59,130,246,0.75)] group-hover:scale-110 transition-transform">
+                        <i data-lucide="play" class="w-6 h-6 text-white fill-white mr-0.5"></i>
+                      </div>
+                    </div>
                   </div>
                   <div class="p-5 space-y-2 flex-1">
                     <h3 class="text-base font-extrabold text-white">${item.title}</h3>
@@ -470,6 +498,15 @@
     function goToAuthPage() {
       // ينتقل إلى صفحة الدخول واختيار الفئة
       window.location.href = './auth-category.html';
+    }
+
+    function playInlineVideo(container, mode, src) {
+      if (mode === 'iframe') {
+        container.innerHTML = `<iframe src="${src}" class="w-full h-full border-0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
+      } else {
+        container.innerHTML = `<video src="${src}" controls autoplay class="w-full h-full object-cover"></video>`;
+      }
+      container.removeAttribute('onclick');
     }
 
     // دخول سري للمالك فقط: 5 ضغطات متتالية على شعار GK بدون أي زر ظاهر للزوار
