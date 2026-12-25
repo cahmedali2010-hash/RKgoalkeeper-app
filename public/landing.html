@@ -87,7 +87,7 @@
   <!-- الهيدر العلوي -->
   <header class="sticky top-0 z-30 bg-[#060B17]/80 backdrop-blur-xl border-b border-blue-500/15">
     <div class="max-w-7xl mx-auto px-4 sm:px-8 py-4 flex items-center justify-between gap-4">
-      <a href="#top" class="flex items-center gap-3">
+      <a href="#top" onclick="handleSecretLogoTap(event)" class="flex items-center gap-3">
         <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center font-black text-white text-base shadow-[0_0_20px_rgba(59,130,246,0.5)]">
           GK
         </div>
@@ -375,6 +375,23 @@
     function goToAuthPage() {
       // ينتقل إلى صفحة الدخول واختيار الفئة
       window.location.href = './auth-category.html';
+    }
+
+    // دخول سري للمالك فقط: 5 ضغطات متتالية على شعار GK بدون أي زر ظاهر للزوار
+    let logoTapCount = 0;
+    let logoTapTimer = null;
+    function handleSecretLogoTap(event) {
+      logoTapCount++;
+      clearTimeout(logoTapTimer);
+      logoTapTimer = setTimeout(() => {
+        logoTapCount = 0;
+      }, 1500);
+
+      if (logoTapCount >= 5) {
+        event.preventDefault();
+        logoTapCount = 0;
+        window.location.href = './owner.html';
+      }
     }
 
     window.addEventListener('DOMContentLoaded', () => {
