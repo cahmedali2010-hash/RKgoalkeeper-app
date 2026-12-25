@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>حارس برو | لوحة تحكم المالك</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Cairo -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    body {
+      font-family: 'Cairo', sans-serif;
+      background-color: #060B17;
+      color: #F1F5F9;
+      min-height: 100vh;
+      background-image:
+        radial-gradient(circle at 85% 12%, rgba(37, 99, 235, 0.22) 0%, transparent 42%),
+        radial-gradient(circle at 15% 80%, rgba(79, 70, 229, 0.16) 0%, transparent 45%);
+    }
+    .glass-card {
+      background: rgba(13, 21, 44, 0.72);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(99, 132, 255, 0.18);
+      box-shadow: 0 14px 42px rgba(2, 6, 23, 0.5);
+      border-radius: 22px;
+    }
+    .btn-glow {
+      background: linear-gradient(135deg, #3B82F6 0%, #2563EB 55%, #4F46E5 100%);
+      box-shadow: 0 0 22px rgba(59, 130, 246, 0.45);
+      transition: all 0.25s ease;
+    }
+    .btn-glow:hover {
+      box-shadow: 0 0 30px rgba(96, 165, 250, 0.72);
+      transform: translateY(-1px);
+    }
+  </style>
+</head>
+<body class="p-4 sm:p-8 flex flex-col min-h-screen">
+
+  <!-- إشعارات (Toast) -->
+  <div id="toastContainer" class="fixed top-5 left-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ==================== شاشة تسجيل دخول المالك ==================== -->
+  <main id="ownerLoginView" class="flex-1 flex items-center justify-center">
+    <section class="glass-card w-full max-w-md p-6 sm:p-8 space-y-6">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center font-black text-white text-lg shadow-[0_0_22px_rgba(59,130,246,0.5)]">
+            GK
+          </div>
+          <div>
+            <h1 class="text-lg font-black text-white">دخول المالك</h1>
+            <p class="text-[11px] text-[#8B9EC0]">صلاحية تحكم كاملة في المنصة</p>
+          </div>
+        </div>
+        <a href="./landing.html" class="text-xs font-bold text-blue-300 hover:text-white">
+          ← البوابة
+        </a>
+      </div>
+
+      <form onsubmit="handleOwnerLogin(event)" class="space-y-4 text-xs sm:text-sm">
+        <div>
+          <label for="ownerEmail" class="block text-xs font-bold text-[#8B9EC0] mb-1.5">البريد الإلكتروني للمالك</label>
+          <input
+            id="ownerEmail"
+            type="email"
+            required
+            placeholder="cahmedali201294@gmail.com"
+            class="w-full bg-[#0A1124] border border-blue-500/20 rounded-xl px-4 py-3 text-white placeholder-[#64748B] focus:outline-none focus:border-blue-400"
+          />
+        </div>
+
+        <div>
+          <label for="ownerPassword" class="block text-xs font-bold text-[#8B9EC0] mb-1.5">كلمة المرور</label>
+          <input
+            id="ownerPassword"
+            type="password"
+            required
+            placeholder="أدخل كلمة المرور (تُحفظ تلقائياً أول مرة)"
+            class="w-full bg-[#0A1124] border border-blue-500/20 rounded-xl px-4 py-3 text-white placeholder-[#64748B] focus:outline-none focus:border-blue-400"
+          />
+        </div>
+
+        <div>
+          <label for="ownerPin" class="block text-xs font-bold text-[#8B9EC0] mb-1.5">الرمز السري (PIN)</label>
+          <input
+            id="ownerPin"
+            type="password"
+            required
+            placeholder="الرمز الافتراضي: GK2026"
+            class="w-full bg-[#0A1124] border border-blue-500/20 rounded-xl px-4 py-3 text-white placeholder-[#64748B] focus:outline-none focus:border-blue-400"
+          />
+        </div>
+
+        <button type="submit" class="btn-glow w-full py-3.5 rounded-2xl text-sm font-black text-white flex items-center justify-center gap-2">
+          <i data-lucide="shield-check" class="w-4 h-4"></i>
+          <span>دخول إلى لوحة المالك</span>
+        </button>
+      </form>
+
+      <p class="text-[11px] text-[#8B9EC0] text-center leading-relaxed">
+        أول مرة تسجل فيها بإيميلك <span class="text-blue-300 font-bold">cahmedali201294@gmail.com</span> مع الرمز السري، بيتم اعتماد كلمة المرور اللي هتكتبها ككلمة مرور رسمية لحسابك.
+      </p>
+    </section>
+  </main>
+
+  <!-- ==================== لوحة تحكم المالك (بعد الدخول) ==================== -->
+  <div id="ownerDashboardView" class="hidden max-w-6xl w-full mx-auto space-y-6">
+    <header class="glass-card p-5 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center font-black text-white">
+          GK
+        </div>
+        <div>
+          <h2 class="text-lg font-black text-white">لوحة تحكم المالك</h2>
+          <p id="loggedOwnerLabel" class="text-xs text-blue-300 font-semibold"></p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <a href="./landing.html" class="px-4 py-2 rounded-xl text-xs font-bold bg-[#0A1124] border border-blue-500/25 text-blue-200 hover:text-white">
+          البوابة الرئيسية
+        </a>
+        <a href="./auth-category.html" class="px-4 py-2 rounded-xl text-xs font-bold bg-[#0A1124] border border-blue-500/25 text-blue-200 hover:text-white">
+          صفحة الدخول
+        </a>
+        <button type="button" onclick="logoutOwner()" class="px-4 py-2 rounded-xl text-xs font-bold bg-rose-500/15 border border-rose-400/30 text-rose-200 hover:text-white">
+          تسجيل الخروج
+        </button>
+      </div>
+    </header>
+
+    <!-- إحصائيات سريعة -->
+    <section class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div class="glass-card p-5">
+        <p class="text-xs text-[#8B9EC0]">طلبات بانتظار الموافقة</p>
+        <p id="statPending" class="text-3xl font-black text-amber-300 mt-1">0</p>
+      </div>
+      <div class="glass-card p-5">
+        <p class="text-xs text-[#8B9EC0]">الحسابات المعتمدة</p>
+        <p id="statApproved" class="text-3xl font-black text-emerald-300 mt-1">0</p>
+      </div>
+      <div class="glass-card p-5">
+        <p class="text-xs text-[#8B9EC0]">الحسابات المرفوضة</p>
+        <p id="statRejected" class="text-3xl font-black text-rose-300 mt-1">0</p>
+      </div>
+    </section>
+
+    <!-- طلبات إنشاء الحساب وإشعارات المالك -->
+    <section class="glass-card p-6 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-blue-500/15 pb-3">
+        <div>
+          <h3 class="text-base font-black text-white">إشعارات وطلبات إنشاء الحساب</h3>
+          <p class="text-xs text-[#8B9EC0]">وافق على أي حساب جديد عشان يقدر يسجل دخول من صفحة auth-category.html</p>
+        </div>
+        <button type="button" onclick="renderRequests()" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-blue-500/15 border border-blue-400/30 text-blue-200">
+          تحديث القائمة
+        </button>
+      </div>
+
+      <div id="requestsList" class="space-y-3 text-xs sm:text-sm"></div>
+    </section>
+  </div>
+
+  <script>
+    const OWNER_EMAIL = 'cahmedali201294@gmail.com';
+    const DEFAULT_PIN = 'GK2026';
+    const OWNER_CRED_KEY = 'gk_owner_credentials_v1';
+    const OWNER_SESSION_KEY = 'gk_owner_session_v1';
+    const REQUESTS_KEY = 'gk_account_requests_v1';
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      el.className =
+        type === 'success'
+          ? 'px-4 py-2.5 rounded-full text-xs font-bold bg-blue-600/95 border border-blue-300/40 text-white shadow-[0_0_20px_rgba(59,130,246,0.45)]'
+          : 'px-4 py-2.5 rounded-full text-xs font-bold bg-rose-600/95 border border-rose-300/40 text-white shadow-[0_0_20px_rgba(225,29,72,0.45)]';
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 300);
+      }, 2600);
+    }
+
+    function getOwnerCredentials() {
+      try {
+        const raw = localStorage.getItem(OWNER_CRED_KEY);
+        return raw ? JSON.parse(raw) : { email: OWNER_EMAIL, password: '', pin: DEFAULT_PIN };
+      } catch (_) {
+        return { email: OWNER_EMAIL, password: '', pin: DEFAULT_PIN };
+      }
+    }
+
+    function handleOwnerLogin(event) {
+      event.preventDefault();
+      const email = document.getElementById('ownerEmail').value.trim().toLowerCase();
+      const password = document.getElementById('ownerPassword').value.trim();
+      const pin = document.getElementById('ownerPin').value.trim();
+
+      if (email !== OWNER_EMAIL) {
+        showToast('هذا البريد غير مصرح له بالدخول كمالك.', 'error');
+        return;
+      }
+
+      const creds = getOwnerCredentials();
+      if (pin !== creds.pin) {
+        showToast('الرمز السري (PIN) غير صحيح.', 'error');
+        return;
+      }
+
+      if (!creds.password) {
+        // أول دخول: حفظ كلمة المرور التي اختارها المالك
+        localStorage.setItem(OWNER_CRED_KEY, JSON.stringify({ email: OWNER_EMAIL, password, pin: creds.pin }));
+        showToast('تم تفعيل حساب المالك وحفظ كلمة المرور بنجاح!');
+      } else if (creds.password !== password) {
+        showToast('كلمة المرور غير صحيحة.', 'error');
+        return;
+      }
+
+      localStorage.setItem(OWNER_SESSION_KEY, JSON.stringify({ email: OWNER_EMAIL, loggedInAt: new Date().toISOString() }));
+      openDashboard();
+    }
+
+    function openDashboard() {
+      document.getElementById('ownerLoginView').classList.add('hidden');
+      document.getElementById('ownerDashboardView').classList.remove('hidden');
+      document.getElementById('loggedOwnerLabel').textContent = `مسجل كمالك: ${OWNER_EMAIL}`;
+      renderRequests();
+      lucide.createIcons();
+    }
+
+    function logoutOwner() {
+      localStorage.removeItem(OWNER_SESSION_KEY);
+      document.getElementById('ownerDashboardView').classList.add('hidden');
+      document.getElementById('ownerLoginView').classList.remove('hidden');
+      showToast('تم تسجيل الخروج من لوحة المالك.');
+    }
+
+    function getRequests() {
+      try {
+        const raw = localStorage.getItem(REQUESTS_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function updateRequestStatus(email, status) {
+      const list = getRequests().map(item =>
+        item.email === email ? { ...item, status, updatedAt: new Date().toISOString() } : item
+      );
+      localStorage.setItem(REQUESTS_KEY, JSON.stringify(list));
+      renderRequests();
+      showToast(status === 'approved' ? `تمت الموافقة على ${email}` : `تم رفض ${email}`);
+    }
+
+    function renderRequests() {
+      const list = getRequests();
+      const pending = list.filter(i => i.status === 'pending').length;
+      const approved = list.filter(i => i.status === 'approved').length;
+      const rejected = list.filter(i => i.status === 'rejected').length;
+
+      document.getElementById('statPending').textContent = pending;
+      document.getElementById('statApproved').textContent = approved;
+      document.getElementById('statRejected').textContent = rejected;
+
+      const container = document.getElementById('requestsList');
+      if (!list.length) {
+        container.innerHTML = '<div class="rounded-2xl bg-[#0A1124]/70 border border-blue-500/15 p-5 text-center text-[#8B9EC0]">لا توجد طلبات إنشاء حساب حالياً.</div>';
+        return;
+      }
+
+      container.innerHTML = list.map(item => {
+        const statusBadge =
+          item.status === 'approved'
+            ? '<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">معتمد</span>'
+            : item.status === 'rejected'
+            ? '<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-500/15 text-rose-300 border border-rose-400/30">مرفوض</span>'
+            : '<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-300 border border-amber-400/30">بانتظار الموافقة</span>';
+
+        return `
+          <div class="rounded-2xl bg-[#0A1124]/85 border border-blue-500/15 p-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="space-y-1">
+              <div class="flex items-center gap-2">
+                <span class="font-bold text-white">${item.name || item.email}</span>
+                ${statusBadge}
+              </div>
+              <p class="text-xs text-[#8B9EC0]">${item.email} • الفئة: ${item.category === 'women' ? 'نسائي' : 'رجالي'}</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="updateRequestStatus('${item.email}', 'approved')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-emerald-500/20 border border-emerald-400/35 text-emerald-200 hover:bg-emerald-500/30">
+                موافقة
+              </button>
+              <button type="button" onclick="updateRequestStatus('${item.email}', 'rejected')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-rose-500/20 border border-rose-400/35 text-rose-200 hover:bg-rose-500/30">
+                رفض
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      try {
+        if (localStorage.getItem(OWNER_SESSION_KEY)) {
+          openDashboard();
+        }
+      } catch (_) {}
+    });
+  </script>
+</body>
+</html>
