@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>حارس برو | لوحة تحكم المدرب</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Cairo -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    body {
+      font-family: 'Cairo', sans-serif;
+      background-color: #060B17;
+      color: #F1F5F9;
+      min-height: 100vh;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(circle at 85% 12%, rgba(37, 99, 235, 0.2) 0%, transparent 42%),
+        radial-gradient(circle at 15% 80%, rgba(79, 70, 229, 0.16) 0%, transparent 45%);
+    }
+    .glass-card {
+      background: rgba(13, 21, 44, 0.72);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(99, 132, 255, 0.18);
+      box-shadow: 0 14px 42px rgba(2, 6, 23, 0.5);
+      border-radius: 22px;
+    }
+    .btn-glow {
+      background: linear-gradient(135deg, #3B82F6 0%, #2563EB 55%, #4F46E5 100%);
+      box-shadow: 0 0 20px rgba(59, 130, 246, 0.45);
+      transition: all 0.25s ease;
+    }
+    .btn-glow:hover {
+      box-shadow: 0 0 28px rgba(96, 165, 250, 0.72);
+      transform: translateY(-1px);
+    }
+    .nav-item.active {
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.92), rgba(79, 70, 229, 0.92));
+      color: #ffffff;
+      border-color: rgba(147, 197, 253, 0.5);
+      box-shadow: 0 0 16px rgba(59, 130, 246, 0.35);
+    }
+    .input-field {
+      width: 100%;
+      background-color: #0A1124;
+      border: 1px solid rgba(59, 130, 246, 0.22);
+      border-radius: 12px;
+      padding: 0.65rem 0.85rem;
+      color: #F1F5F9;
+      font-size: 0.85rem;
+      outline: none;
+    }
+    .input-field:focus {
+      border-color: #60A5FA;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      touch-action: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- إشعارات (Toast) -->
+  <div id="toastContainer" class="fixed top-5 left-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- الهيدر العلوي -->
+  <header class="sticky top-0 z-30 bg-[#060B17]/85 backdrop-blur-xl border-b border-blue-500/15">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center font-black text-white shadow-[0_0_18px_rgba(59,130,246,0.45)]">
+          GK
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-black text-white leading-tight">حارس برو • لوحة المدرب</h1>
+          <p id="coachHeaderMeta" class="text-[11px] text-blue-300 font-semibold">فئة الرجالي • جاهز للتدريب</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <span id="categoryBadge" class="px-3 py-1 rounded-full text-xs font-extrabold bg-blue-500/20 text-blue-300 border border-blue-400/30">
+          رجالي
+        </span>
+        <a href="./landing.html" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-[#0A1124] border border-blue-500/20 text-[#8B9EC0] hover:text-white">
+          البوابة
+        </a>
+        <button type="button" onclick="logoutCoach()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-rose-500/15 border border-rose-400/30 text-rose-200 hover:text-white">
+          خروج
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- المحتوى الرئيسي -->
+  <div class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+    <!-- القائمة الجانبية (الـ 7 أقسام) -->
+    <aside class="lg:col-span-3">
+      <nav class="glass-card p-3 flex lg:flex-col gap-1.5 overflow-x-auto lg:overflow-visible">
+        <button type="button" onclick="switchSection('overview')" id="nav-overview" class="nav-item active shrink-0 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-[#8B9EC0] border border-transparent flex items-center gap-2.5 transition-all">
+          <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+          <span>1. الرئيسية</span>
+        </button>
+        <button type="button" onclick="switchSection('admin')" id="nav-admin" class="nav-item shrink-0 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-[#8B9EC0] border border-transparent flex items-center gap-2.5 transition-all">
+          <i data-lucide="clipboard-list" class="w-4 h-4"></i>
+          <span>2. الجانب الإداري</span>
+        </button>
+        <button type="button" onclick="switchSection('technical')" id="nav-technical" class="nav-item shrink-0 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-[#8B9EC0] border border-transparent flex items-center gap-2.5 transition-all">
+          <i data-lucide="target" class="w-4 h-4"></i>
+          <span>3. الجانب الفني</span>
+        </button>
+        <button type="button" onclick="switchSection('physical')" id="nav-physical" class="nav-item shrink-0 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-[#8B9EC0] border border-transparent flex items-center gap-2.5 transition-all">
+          <i data-lucide="activity" class="w-4 h-4"></i>
+          <span>4. الجانب البدني</span>
+        </button>
+        <button type="button" onclick="switchSection('mental')" id="nav-mental" class="nav-item shrink-0 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-[#8B9EC0] border border-transparent flex items-center gap-2.5 transition-all">
+          <i data-lucide="brain" class="w-4 h-4"></i>
+          <span>5. الذهني والنفسي</span>
+        </button>
+        <button type="button" onclick="switchSection('analysis')" id="nav-analysis" class="nav-item shrink-0 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-[#8B9EC0] border border-transparent flex items-center gap-2.5 transition-all">
+          <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+          <span>6. تحليل الأداء</span>
+        </button>
+        <button type="button" onclick="switchSection('tactical')" id="nav-tactical" class="nav-item shrink-0 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-[#8B9EC0] border border-transparent flex items-center gap-2.5 transition-all">
+          <i data-lucide="pen-tool" class="w-4 h-4"></i>
+          <span>7. البوردة التكتيكية</span>
+        </button>
+      </nav>
+    </aside>
+
+    <!-- مساحة عرض الأقسام -->
+    <main class="lg:col-span-9 space-y-6">
+
+      <!-- ==================== 1. الرئيسية ==================== -->
+      <section id="sec-overview" class="space-y-6">
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div class="glass-card p-5">
+            <p class="text-xs text-[#8B9EC0]">إجمالي الحراس</p>
+            <p id="kpiTotalGks" class="text-3xl font-black text-white mt-1">0</p>
+          </div>
+          <div class="glass-card p-5">
+            <p class="text-xs text-[#8B9EC0]">الحضور اليوم</p>
+            <p id="kpiAttendance" class="text-3xl font-black text-emerald-300 mt-1">0%</p>
+          </div>
+          <div class="glass-card p-5">
+            <p class="text-xs text-[#8B9EC0]">جاهزية بدنية</p>
+            <p id="kpiPhysical" class="text-3xl font-black text-blue-300 mt-1">0%</p>
+          </div>
+          <div class="glass-card p-5">
+            <p class="text-xs text-[#8B9EC0]">إصابات / تأهيل</p>
+            <p id="kpiInjured" class="text-3xl font-black text-amber-300 mt-1">0</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="glass-card p-6 space-y-3">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-500/15 text-amber-300 border border-amber-400/30">
+              <i data-lucide="trophy" class="w-3.5 h-3.5"></i>
+              أفضل حارس هذا الأسبوع
+            </span>
+            <h2 id="spotlightName" class="text-2xl font-black text-white">—</h2>
+            <p id="spotlightStats" class="text-xs text-[#8B9EC0] leading-relaxed">أضف حراساً من الجانب الإداري لعرض التقييم الأسبوعي تلقائياً.</p>
+          </div>
+
+          <div class="glass-card p-6 space-y-3">
+            <h3 class="text-base font-black text-white flex items-center gap-2">
+              <i data-lucide="calendar" class="w-4 h-4 text-blue-400"></i>
+              جدول الوحدة التدريبية اليوم
+            </h3>
+            <ul class="space-y-2 text-xs text-slate-200">
+              <li class="flex justify-between p-2.5 rounded-xl bg-[#0A1124]">
+                <span>إحماء ومرونة + رد فعل</span>
+                <span class="text-blue-300 font-bold">20 دقيقة</span>
+              </li>
+              <li class="flex justify-between p-2.5 rounded-xl bg-[#0A1124]">
+                <span>تصديات عرضية + 1 ضد 1</span>
+                <span class="text-blue-300 font-bold">35 دقيقة</span>
+              </li>
+              <li class="flex justify-between p-2.5 rounded-xl bg-[#0A1124]">
+                <span>تهدئة وتقييم ذهني</span>
+                <span class="text-blue-300 font-bold">15 دقيقة</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 2. الجانب الإداري ==================== -->
+      <section id="sec-admin" class="hidden space-y-6">
+        <div class="glass-card p-6 space-y-4">
+          <h2 class="text-lg font-black text-white flex items-center gap-2">
+            <i data-lucide="user-plus" class="w-5 h-5 text-blue-400"></i>
+            إضافة حارس جديد
+          </h2>
+          <form onsubmit="addGoalkeeper(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+            <input id="gkName" type="text" required placeholder="اسم الحارس" class="input-field sm:col-span-4" />
+            <input id="gkAge" type="number" min="8" max="45" required placeholder="السن" class="input-field sm:col-span-2" />
+            <input id="gkHeight" type="number" min="120" max="220" required placeholder="الطول (سم)" class="input-field sm:col-span-2" />
+            <select id="gkFoot" class="input-field sm:col-span-2">
+              <option value="اليمنى">قدم يمنى</option>
+              <option value="اليسرى">قدم يسرى</option>
+            </select>
+            <button type="submit" class="btn-glow rounded-xl text-xs font-black text-white sm:col-span-2 py-2.5">
+              + إضافة
+            </button>
+          </form>
+        </div>
+
+        <div class="glass-card p-6 space-y-4">
+          <h3 class="text-base font-black text-white">قائمة الحراس والحضور اليومي</h3>
+          <div id="adminGkList" class="space-y-3"></div>
+        </div>
+      </section>
+
+      <!-- ==================== 3. الجانب الفني ==================== -->
+      <section id="sec-technical" class="hidden space-y-6">
+        <div class="glass-card p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <h2 class="text-lg font-black text-white">التقييم الفني للمهارات الأساسية</h2>
+            <select id="techGkSelect" onchange="renderTechnicalForm()" class="input-field max-w-xs"></select>
+          </div>
+          <div id="technicalFormBody" class="space-y-4"></div>
+        </div>
+      </section>
+
+      <!-- ==================== 4. الجانب البدني ==================== -->
+      <section id="sec-physical" class="hidden space-y-6">
+        <div class="glass-card p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <h2 class="text-lg font-black text-white">القياسات البدنية</h2>
+            <select id="physGkSelect" onchange="renderPhysicalForm()" class="input-field max-w-xs"></select>
+          </div>
+          <div id="physicalFormBody" class="space-y-4"></div>
+        </div>
+      </section>
+
+      <!-- ==================== 5. الجانب الذهني والنفسي ==================== -->
+      <section id="sec-mental" class="hidden space-y-6">
+        <div class="glass-card p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <h2 class="text-lg font-black text-white">مقياس الجاهزية الذهنية والنفسية</h2>
+            <select id="mentalGkSelect" onchange="renderMentalForm()" class="input-field max-w-xs"></select>
+          </div>
+          <div id="mentalFormBody" class="space-y-4"></div>
+        </div>
+      </section>
+
+      <!-- ==================== 6. تحليل الأداء ==================== -->
+      <section id="sec-analysis" class="hidden space-y-6">
+        <div class="glass-card p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <h2 class="text-lg font-black text-white">تحليل أداء المباريات</h2>
+            <select id="analysisGkSelect" onchange="renderAnalysisForm()" class="input-field max-w-xs"></select>
+          </div>
+          <div id="analysisFormBody" class="space-y-4"></div>
+        </div>
+      </section>
+
+      <!-- ==================== 7. البوردة التكتيكية ==================== -->
+      <section id="sec-tactical" class="hidden space-y-6">
+        <div class="glass-card p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-black text-white">البوردة التكتيكية للوحدة التدريبية</h2>
+              <p class="text-xs text-[#8B9EC0]">اختر أداة واضغط على الملعب لوضع العناصر، أو اسحب بالماوس للرسم الحر.</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="clearBoard()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-rose-500/15 border border-rose-400/30 text-rose-200">
+                مسح الملعب
+              </button>
+              <button type="button" onclick="exportBoardPng()" class="btn-glow px-4 py-2 rounded-xl text-xs font-black text-white">
+                تصدير صورة PNG
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <input id="sessionTitle" type="text" placeholder="عنوان الوحدة (مثال: الكرات العرضية)" class="input-field" />
+            <input id="sessionDuration" type="text" placeholder="المدة (مثال: 60 دقيقة)" class="input-field" />
+            <input id="sessionGoal" type="text" placeholder="الهدف الفني" class="input-field" />
+          </div>
+
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="setBoardTool('gk')" id="tool-gk" class="tool-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-blue-600 text-white border border-blue-300/40">حارس مرمى</button>
+            <button type="button" onclick="setBoardTool('player')" id="tool-player" class="tool-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-[#0A1124] text-[#8B9EC0] border border-blue-500/20">لاعب مهاجم</button>
+            <button type="button" onclick="setBoardTool('cone')" id="tool-cone" class="tool-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-[#0A1124] text-[#8B9EC0] border border-blue-500/20">قمع تدريب</button>
+            <button type="button" onclick="setBoardTool('ball')" id="tool-ball" class="tool-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-[#0A1124] text-[#8B9EC0] border border-blue-500/20">كرة</button>
+            <button type="button" onclick="setBoardTool('draw')" id="tool-draw" class="tool-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-[#0A1124] text-[#8B9EC0] border border-blue-500/20">قلم حركة حر</button>
+          </div>
+
+          <div class="rounded-2xl overflow-hidden border border-emerald-400/30 bg-emerald-950">
+            <canvas id="tacticalCanvas" height="420"></canvas>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const GK_DATA_KEY = 'gk_dashboard_players_v1';
+    const AUTH_SESSION_KEY = 'gk_auth_session';
+
+    const DEFAULT_PLAYERS = [
+      {
+        id: 'gk-1',
+        name: 'عمر خالد',
+        age: 22,
+        height: 189,
+        foot: 'اليمنى',
+        attendance: 'حاضر',
+        medical: 'جاهز',
+        tech: { handling: 85, diving: 82, aerial: 78, footwork: 80, oneVone: 84, positioning: 83, notes: 'تركيز عالٍ في الكرات القريبة.' },
+        phys: { jump: 64, sprint10: 1.78, sprint30: 4.12, reaction: 0.23, agility: 86 },
+        mental: { focus: 8, confidence: 9, sleep: 8, calm: 8, leadership: 9 },
+        analysis: { shotsFaced: 42, saves: 35, cleanSheets: 6, passAcc: 84 },
+      },
+      {
+        id: 'gk-2',
+        name: 'يوسف محمود',
+        age: 20,
+        height: 186,
+        foot: 'اليسرى',
+        attendance: 'حاضر',
+        medical: 'جاهز',
+        tech: { handling: 79, diving: 84, aerial: 75, footwork: 82, oneVone: 80, positioning: 77, notes: 'يحتاج تطوير توقيت الخروج للعرضيات.' },
+        phys: { jump: 61, sprint10: 1.82, sprint30: 4.21, reaction: 0.25, agility: 82 },
+        mental: { focus: 7, confidence: 8, sleep: 7, calm: 7, leadership: 7 },
+        analysis: { shotsFaced: 31, saves: 24, cleanSheets: 4, passAcc: 80 },
+      },
+    ];
+
+    let players = (() => {
+      try {
+        const raw = localStorage.getItem(GK_DATA_KEY);
+        return raw ? JSON.parse(raw) : structuredClone(DEFAULT_PLAYERS);
+      } catch (_) {
+        return structuredClone(DEFAULT_PLAYERS);
+      }
+    })();
+
+    function savePlayers() {
+      localStorage.setItem(GK_DATA_KEY, JSON.stringify(players));
+      renderOverview();
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      el.className = 'px-4 py-2.5 rounded-full text-xs font-bold bg-blue-600/95 border border-blue-300/40 text-white shadow-[0_0_20px_rgba(59,130,246,0.45)]';
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 300);
+      }, 2200);
+    }
+
+    function logoutCoach() {
+      localStorage.removeItem(AUTH_SESSION_KEY);
+      window.location.href = './auth-category.html';
+    }
+
+    function switchSection(name) {
+      ['overview', 'admin', 'technical', 'physical', 'mental', 'analysis', 'tactical'].forEach(sec => {
+        document.getElementById(`sec-${sec}`).classList.toggle('hidden', sec !== name);
+        document.getElementById(`nav-${sec}`).classList.toggle('active', sec === name);
+      });
+      if (name === 'tactical') resizeCanvas();
+      lucide.createIcons();
+    }
+
+    function syncPlayerSelects() {
+      const options = players.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+      ['techGkSelect', 'physGkSelect', 'mentalGkSelect', 'analysisGkSelect'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = options || '<option value="">لا يوجد حراس</option>';
+      });
+    }
+
+    function renderOverview() {
+      document.getElementById('kpiTotalGks').textContent = players.length;
+      const present = players.filter(p => p.attendance === 'حاضر').length;
+      const injured = players.filter(p => p.medical !== 'جاهز').length;
+      const attPct = players.length ? Math.round((present / players.length) * 100) : 0;
+      const physAvg = players.length
+        ? Math.round(players.reduce((s, p) => s + Number(p.phys.agility || 80), 0) / players.length)
+        : 0;
+
+      document.getElementById('kpiAttendance').textContent = `${attPct}%`;
+      document.getElementById('kpiPhysical').textContent = `${physAvg}%`;
+      document.getElementById('kpiInjured').textContent = injured;
+
+      if (players.length) {
+        const top = [...players].sort((a, b) => (b.tech.handling + b.tech.diving) - (a.tech.handling + a.tech.diving))[0];
+        document.getElementById('spotlightName').textContent = top.name;
+        document.getElementById('spotlightStats').textContent =
+          `السن: ${top.age} سنة • الطول: ${top.height} سم • الشباك النظيفة: ${top.analysis.cleanSheets} • نسبة التصدي: ${top.analysis.shotsFaced ? Math.round((top.analysis.saves / top.analysis.shotsFaced) * 100) : 0}%`;
+      }
+    }
+
+    // ==================== 2. Admin ====================
+    function addGoalkeeper(e) {
+      e.preventDefault();
+      players.push({
+        id: 'gk-' + Date.now(),
+        name: document.getElementById('gkName').value.trim(),
+        age: Number(document.getElementById('gkAge').value),
+        height: Number(document.getElementById('gkHeight').value),
+        foot: document.getElementById('gkFoot').value,
+        attendance: 'حاضر',
+        medical: 'جاهز',
+        tech: { handling: 75, diving: 75, aerial: 75, footwork: 75, oneVone: 75, positioning: 75, notes: '' },
+        phys: { jump: 58, sprint10: 1.85, sprint30: 4.3, reaction: 0.26, agility: 80 },
+        mental: { focus: 7, confidence: 7, sleep: 8, calm: 7, leadership: 7 },
+        analysis: { shotsFaced: 0, saves: 0, cleanSheets: 0, passAcc: 75 },
+      });
+      e.target.reset();
+      savePlayers();
+      renderAll();
+      showToast('تمت إضافة الحارس بنجاح!');
+    }
+
+    function updateAttendance(id, status) {
+      const p = players.find(x => x.id === id);
+      if (p) p.attendance = status;
+      savePlayers();
+      renderAdminList();
+    }
+
+    function updateMedical(id, status) {
+      const p = players.find(x => x.id === id);
+      if (p) p.medical = status;
+      savePlayers();
+      renderAdminList();
+    }
+
+    function deleteGoalkeeper(id) {
+      players = players.filter(x => x.id !== id);
+      savePlayers();
+      renderAll();
+      showToast('تم حذف الحارس.');
+    }
+
+    function renderAdminList() {
+      const box = document.getElementById('adminGkList');
+      if (!players.length) {
+        box.innerHTML = '<p class="text-xs text-[#8B9EC0] text-center py-4">لا يوجد حراس مسجلون بعد.</p>';
+        return;
+      }
+      box.innerHTML = players.map(p => `
+        <div class="rounded-2xl bg-[#0A1124] border border-blue-500/15 p-4 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p class="text-sm font-black text-white">${p.name}</p>
+            <p class="text-xs text-[#8B9EC0]">${p.age} سنة • ${p.height} سم • القدم المفضلة: ${p.foot}</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <select onchange="updateAttendance('${p.id}', this.value)" class="input-field !w-auto !py-1.5">
+              <option value="حاضر" ${p.attendance === 'حاضر' ? 'selected' : ''}>حاضر</option>
+              <option value="غائب" ${p.attendance === 'غائب' ? 'selected' : ''}>غائب</option>
+              <option value="متأخر" ${p.attendance === 'متأخر' ? 'selected' : ''}>متأخر</option>
+            </select>
+            <select onchange="updateMedical('${p.id}', this.value)" class="input-field !w-auto !py-1.5">
+              <option value="جاهز" ${p.medical === 'جاهز' ? 'selected' : ''}>جاهز</option>
+              <option value="إصابة" ${p.medical === 'إصابة' ? 'selected' : ''}>إصابة</option>
+              <option value="تأهيل" ${p.medical === 'تأهيل' ? 'selected' : ''}>تأهيل</option>
+            </select>
+            <button type="button" onclick="deleteGoalkeeper('${p.id}')" class="px-3 py-1.5 rounded-lg bg-rose-500/15 text-rose-300 font-bold">
+              حذف
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // ==================== 3. Technical ====================
+    function renderTechnicalForm() {
+      const id = document.getElementById('techGkSelect').value;
+      const p = players.find(x => x.id === id);
+      const box = document.getElementById('technicalFormBody');
+      if (!p) { box.innerHTML = ''; return; }
+      const fields = [
+        ['handling', 'مسك الكرة'],
+        ['diving', 'الارتماء الجانبي'],
+        ['aerial', 'الكرات العرضية'],
+        ['footwork', 'اللعب بالقدمين'],
+        ['oneVone', 'مواجهة الانفرادات'],
+        ['positioning', 'التمركز'],
+      ];
+      box.innerHTML = fields.map(([k, label]) => `
+        <div class="space-y-1">
+          <div class="flex justify-between text-xs font-bold">
+            <span>${label}</span>
+            <span id="techVal-${k}" class="text-blue-300">${p.tech[k]}%</span>
+          </div>
+          <input type="range" min="40" max="100" value="${p.tech[k]}"
+            oninput="document.getElementById('techVal-${k}').textContent=this.value+'%'; updateTech('${p.id}','${k}',this.value)"
+            class="w-full accent-blue-500" />
+        </div>
+      `).join('') + `
+        <div>
+          <label class="block text-xs font-bold text-[#8B9EC0] mb-1">ملاحظات المدرب الفنية</label>
+          <textarea rows="2" onchange="updateTechNote('${p.id}', this.value)" class="input-field">${p.tech.notes || ''}</textarea>
+        </div>
+      `;
+    }
+    function updateTech(id, key, val) {
+      const p = players.find(x => x.id === id);
+      if (p) { p.tech[key] = Number(val); savePlayers(); }
+    }
+    function updateTechNote(id, val) {
+      const p = players.find(x => x.id === id);
+      if (p) { p.tech.notes = val; savePlayers(); showToast('تم حفظ الملاحظة الفنية'); }
+    }
+
+    // ==================== 4. Physical ====================
+    function renderPhysicalForm() {
+      const id = document.getElementById('physGkSelect').value;
+      const p = players.find(x => x.id === id);
+      const box = document.getElementById('physicalFormBody');
+      if (!p) { box.innerHTML = ''; return; }
+      box.innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div><label class="text-xs text-[#8B9EC0]">الوثب العمودي (سم)</label><input type="number" value="${p.phys.jump}" onchange="updatePhys('${p.id}','jump',this.value)" class="input-field mt-1" /></div>
+          <div><label class="text-xs text-[#8B9EC0]">سرعة 10 متر (ثانية)</label><input type="number" step="0.01" value="${p.phys.sprint10}" onchange="updatePhys('${p.id}','sprint10',this.value)" class="input-field mt-1" /></div>
+          <div><label class="text-xs text-[#8B9EC0]">سرعة 30 متر (ثانية)</label><input type="number" step="0.01" value="${p.phys.sprint30}" onchange="updatePhys('${p.id}','sprint30',this.value)" class="input-field mt-1" /></div>
+          <div><label class="text-xs text-[#8B9EC0]">زمن رد الفعل (ثانية)</label><input type="number" step="0.01" value="${p.phys.reaction}" onchange="updatePhys('${p.id}','reaction',this.value)" class="input-field mt-1" /></div>
+          <div><label class="text-xs text-[#8B9EC0]">مؤشر الرشاقة (%)</label><input type="number" value="${p.phys.agility}" onchange="updatePhys('${p.id}','agility',this.value)" class="input-field mt-1" /></div>
+        </div>
+      `;
+    }
+    function updatePhys(id, key, val) {
+      const p = players.find(x => x.id === id);
+      if (p) { p.phys[key] = Number(val); savePlayers(); showToast('تم تحديث القياس البدني'); }
+    }
+
+    // ==================== 5. Mental ====================
+    function renderMentalForm() {
+      const id = document.getElementById('mentalGkSelect').value;
+      const p = players.find(x => x.id === id);
+      const box = document.getElementById('mentalFormBody');
+      if (!p) { box.innerHTML = ''; return; }
+      const fields = [
+        ['focus', 'التركيز تحت الضغط'],
+        ['confidence', 'الثقة بالنفس'],
+        ['sleep', 'جودة النوم قبل التمرين'],
+        ['calm', 'الهدوء بعد الأخطاء'],
+        ['leadership', 'التواصل والقيادة'],
+      ];
+      box.innerHTML = fields.map(([k, label]) => `
+        <div class="space-y-1">
+          <div class="flex justify-between text-xs font-bold">
+            <span>${label}</span>
+            <span id="mentVal-${k}" class="text-indigo-300">${p.mental[k]} / 10</span>
+          </div>
+          <input type="range" min="1" max="10" value="${p.mental[k]}"
+            oninput="document.getElementById('mentVal-${k}').textContent=this.value+' / 10'; updateMental('${p.id}','${k}',this.value)"
+            class="w-full accent-indigo-500" />
+        </div>
+      `).join('');
+    }
+    function updateMental(id, key, val) {
+      const p = players.find(x => x.id === id);
+      if (p) { p.mental[key] = Number(val); savePlayers(); }
+    }
+
+    // ==================== 6. Analysis ====================
+    function renderAnalysisForm() {
+      const id = document.getElementById('analysisGkSelect').value;
+      const p = players.find(x => x.id === id);
+      const box = document.getElementById('analysisFormBody');
+      if (!p) { box.innerHTML = ''; return; }
+      const saveRate = p.analysis.shotsFaced ? Math.round((p.analysis.saves / p.analysis.shotsFaced) * 100) : 0;
+      box.innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div><label class="text-xs text-[#8B9EC0]">التسديدات المستقبلة</label><input type="number" value="${p.analysis.shotsFaced}" onchange="updateAnalysis('${p.id}','shotsFaced',this.value)" class="input-field mt-1" /></div>
+          <div><label class="text-xs text-[#8B9EC0]">التصديات الناجحة</label><input type="number" value="${p.analysis.saves}" onchange="updateAnalysis('${p.id}','saves',this.value)" class="input-field mt-1" /></div>
+          <div><label class="text-xs text-[#8B9EC0]">الشباك النظيفة</label><input type="number" value="${p.analysis.cleanSheets}" onchange="updateAnalysis('${p.id}','cleanSheets',this.value)" class="input-field mt-1" /></div>
+          <div><label class="text-xs text-[#8B9EC0]">دقة التمريرات (%)</label><input type="number" value="${p.analysis.passAcc}" onchange="updateAnalysis('${p.id}','passAcc',this.value)" class="input-field mt-1" /></div>
+        </div>
+        <div class="p-4 rounded-2xl bg-[#0A1124] border border-blue-500/20 flex items-center justify-between">
+          <span class="text-sm font-bold text-white">نسبة نجاح التصدي التلقائية</span>
+          <span class="text-2xl font-black text-emerald-300">${saveRate}%</span>
+        </div>
+      `;
+    }
+    function updateAnalysis(id, key, val) {
+      const p = players.find(x => x.id === id);
+      if (p) { p.analysis[key] = Number(val); savePlayers(); renderAnalysisForm(); showToast('تم تحديث إحصائيات الأداء'); }
+    }
+
+    // ==================== 7. Tactical Board ====================
+    const canvas = document.getElementById('tacticalCanvas');
+    const ctx = canvas.getContext('2d');
+    let currentTool = 'gk';
+    let isDrawing = false;
+    let boardItems = [];
+    let drawPaths = [];
+    let activePath = null;
+
+    function setBoardTool(tool) {
+      currentTool = tool;
+      document.querySelectorAll('.tool-btn').forEach(btn => {
+        btn.className = 'tool-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-[#0A1124] text-[#8B9EC0] border border-blue-500/20';
+      });
+      document.getElementById(`tool-${tool}`).className =
+        'tool-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-blue-600 text-white border border-blue-300/40';
+    }
+
+    function resizeCanvas() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      canvas.width = Math.max(300, Math.floor(rect.width));
+      canvas.height = 420;
+      drawPitch();
+    }
+
+    function drawPitch() {
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.fillStyle = '#0f5132';
+      ctx.fillRect(0, 0, w, h);
+
+      // خطوط الملعب
+      ctx.strokeStyle = 'rgba(255,255,255,0.65)';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(16, 16, w - 32, h - 32);
+      ctx.beginPath();
+      ctx.moveTo(w / 2, 16);
+      ctx.lineTo(w / 2, h - 16);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(w / 2, h / 2, 48, 0, Math.PI * 2);
+      ctx.stroke();
+      // منطقتا الجزاء
+      ctx.strokeRect(16, h * 0.25, w * 0.14, h * 0.5);
+      ctx.strokeRect(w - 16 - w * 0.14, h * 0.25, w * 0.14, h * 0.5);
+
+      // المسارات المرسومة
+      ctx.strokeStyle = '#fde047';
+      ctx.lineWidth = 3;
+      drawPaths.forEach(path => {
+        if (path.length < 2) return;
+        ctx.beginPath();
+        ctx.moveTo(path[0].x, path[0].y);
+        path.slice(1).forEach(pt => ctx.lineTo(pt.x, pt.y));
+        ctx.stroke();
+      });
+
+      // العناصر الموضوعة
+      boardItems.forEach(item => {
+        if (item.type === 'gk') {
+          ctx.fillStyle = '#3b82f6';
+          ctx.beginPath(); ctx.arc(item.x, item.y, 13, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#fff'; ctx.font = 'bold 10px Cairo'; ctx.textAlign = 'center';
+          ctx.fillText('GK', item.x, item.y + 4);
+        } else if (item.type === 'player') {
+          ctx.fillStyle = '#ef4444';
+          ctx.beginPath(); ctx.arc(item.x, item.y, 11, 0, Math.PI * 2); ctx.fill();
+        } else if (item.type === 'cone') {
+          ctx.fillStyle = '#f97316';
+          ctx.beginPath(); ctx.moveTo(item.x, item.y - 10); ctx.lineTo(item.x - 9, item.y + 8); ctx.lineTo(item.x + 9, item.y + 8); ctx.closePath(); ctx.fill();
+        } else if (item.type === 'ball') {
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath(); ctx.arc(item.x, item.y, 7, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.5; ctx.stroke();
+        }
+      });
+    }
+
+    function getPos(e) {
+      const rect = canvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return { x: clientX - rect.left, y: clientY - rect.top };
+    }
+
+    function onStart(e) {
+      const pos = getPos(e);
+      if (currentTool === 'draw') {
+        isDrawing = true;
+        activePath = [pos];
+        drawPaths.push(activePath);
+      } else {
+        boardItems.push({ type: currentTool, x: pos.x, y: pos.y });
+        drawPitch();
+      }
+    }
+    function onMove(e) {
+      if (!isDrawing || !activePath) return;
+      activePath.push(getPos(e));
+      drawPitch();
+    }
+    function onEnd() { isDrawing = false; activePath = null; }
+
+    canvas.addEventListener('mousedown', onStart);
+    canvas.addEventListener('mousemove', onMove);
+    window.addEventListener('mouseup', onEnd);
+    canvas.addEventListener('touchstart', onStart, { passive: true });
+    canvas.addEventListener('touchmove', onMove, { passive: true });
+    canvas.addEventListener('touchend', onEnd);
+    window.addEventListener('resize', () => {
+      if (!document.getElementById('sec-tactical').classList.contains('hidden')) resizeCanvas();
+    });
+
+    function clearBoard() {
+      boardItems = [];
+      drawPaths = [];
+      drawPitch();
+      showToast('تم مسح الملعب');
+    }
+
+    function exportBoardPng() {
+      const link = document.createElement('a');
+      link.download = `gk-session-${Date.now()}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+      showToast('تم تصدير الوحدة التدريبية كصورة PNG');
+    }
+
+    function renderAll() {
+      syncPlayerSelects();
+      renderOverview();
+      renderAdminList();
+      renderTechnicalForm();
+      renderPhysicalForm();
+      renderMentalForm();
+      renderAnalysisForm();
+      lucide.createIcons();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      try {
+        const raw = localStorage.getItem(AUTH_SESSION_KEY);
+        if (raw) {
+          const s = JSON.parse(raw);
+          const cat = s.category === 'women' ? 'نسائي' : 'رجالي';
+          document.getElementById('categoryBadge').textContent = cat;
+          document.getElementById('coachHeaderMeta').textContent = `مرحباً ${s.name || 'كابتن'} • فئة ${cat}`;
+        }
+      } catch (_) {}
+      renderAll();
+    });
+  </script>
+</body>
+</html>

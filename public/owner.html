@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>حارس برو | لوحة تحكم المالك</title>
+  <title>حارس برو | لوحة تحكم المالك الكاملة</title>
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -43,9 +43,29 @@
       box-shadow: 0 0 30px rgba(96, 165, 250, 0.72);
       transform: translateY(-1px);
     }
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.9), rgba(79, 70, 229, 0.9));
+      color: #ffffff;
+      border-color: rgba(147, 197, 253, 0.5);
+      box-shadow: 0 0 18px rgba(59, 130, 246, 0.35);
+    }
+    .input-field {
+      width: 100%;
+      background-color: #0A1124;
+      border: 1px solid rgba(59, 130, 246, 0.22);
+      border-radius: 14px;
+      padding: 0.7rem 0.95rem;
+      color: #F1F5F9;
+      font-size: 0.85rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .input-field:focus {
+      border-color: #60A5FA;
+    }
   </style>
 </head>
-<body class="p-4 sm:p-8 flex flex-col min-h-screen">
+<body class="p-4 sm:p-6 lg:p-8 flex flex-col min-h-screen">
 
   <!-- إشعارات (Toast) -->
   <div id="toastContainer" class="fixed top-5 left-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
@@ -71,37 +91,16 @@
       <form onsubmit="handleOwnerLogin(event)" class="space-y-4 text-xs sm:text-sm">
         <div>
           <label for="ownerEmail" class="block text-xs font-bold text-[#8B9EC0] mb-1.5">البريد الإلكتروني للمالك</label>
-          <input
-            id="ownerEmail"
-            type="email"
-            required
-            placeholder="cahmedali201294@gmail.com"
-            class="w-full bg-[#0A1124] border border-blue-500/20 rounded-xl px-4 py-3 text-white placeholder-[#64748B] focus:outline-none focus:border-blue-400"
-          />
+          <input id="ownerEmail" type="email" required placeholder="cahmedali201294@gmail.com" class="input-field" />
         </div>
-
         <div>
           <label for="ownerPassword" class="block text-xs font-bold text-[#8B9EC0] mb-1.5">كلمة المرور</label>
-          <input
-            id="ownerPassword"
-            type="password"
-            required
-            placeholder="أدخل كلمة المرور (تُحفظ تلقائياً أول مرة)"
-            class="w-full bg-[#0A1124] border border-blue-500/20 rounded-xl px-4 py-3 text-white placeholder-[#64748B] focus:outline-none focus:border-blue-400"
-          />
+          <input id="ownerPassword" type="password" required placeholder="أدخل كلمة المرور (تُحفظ تلقائياً أول مرة)" class="input-field" />
         </div>
-
         <div>
           <label for="ownerPin" class="block text-xs font-bold text-[#8B9EC0] mb-1.5">الرمز السري (PIN)</label>
-          <input
-            id="ownerPin"
-            type="password"
-            required
-            placeholder="الرمز الافتراضي: GK2026"
-            class="w-full bg-[#0A1124] border border-blue-500/20 rounded-xl px-4 py-3 text-white placeholder-[#64748B] focus:outline-none focus:border-blue-400"
-          />
+          <input id="ownerPin" type="password" required placeholder="الرمز الافتراضي: GK2026" class="input-field" />
         </div>
-
         <button type="submit" class="btn-glow w-full py-3.5 rounded-2xl text-sm font-black text-white flex items-center justify-center gap-2">
           <i data-lucide="shield-check" class="w-4 h-4"></i>
           <span>دخول إلى لوحة المالك</span>
@@ -109,27 +108,28 @@
       </form>
 
       <p class="text-[11px] text-[#8B9EC0] text-center leading-relaxed">
-        أول مرة تسجل فيها بإيميلك <span class="text-blue-300 font-bold">cahmedali201294@gmail.com</span> مع الرمز السري، بيتم اعتماد كلمة المرور اللي هتكتبها ككلمة مرور رسمية لحسابك.
+        أول مرة تسجل فيها بإيميلك <span class="text-blue-300 font-bold">cahmedali201294@gmail.com</span> مع الرمز السري، يتم اعتماد كلمة المرور التي تكتبها تلقائياً.
       </p>
     </section>
   </main>
 
   <!-- ==================== لوحة تحكم المالك (بعد الدخول) ==================== -->
-  <div id="ownerDashboardView" class="hidden max-w-6xl w-full mx-auto space-y-6">
+  <div id="ownerDashboardView" class="hidden max-w-7xl w-full mx-auto space-y-6">
+    <!-- الهيدر -->
     <header class="glass-card p-5 flex flex-wrap items-center justify-between gap-4">
       <div class="flex items-center gap-3">
-        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center font-black text-white">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center font-black text-white shadow-[0_0_18px_rgba(59,130,246,0.45)]">
           GK
         </div>
         <div>
-          <h2 class="text-lg font-black text-white">لوحة تحكم المالك</h2>
+          <h2 class="text-lg font-black text-white">مركز قيادة المالك</h2>
           <p id="loggedOwnerLabel" class="text-xs text-blue-300 font-semibold"></p>
         </div>
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
         <a href="./landing.html" class="px-4 py-2 rounded-xl text-xs font-bold bg-[#0A1124] border border-blue-500/25 text-blue-200 hover:text-white">
-          البوابة الرئيسية
+          معاينة البوابة
         </a>
         <a href="./auth-category.html" class="px-4 py-2 rounded-xl text-xs font-bold bg-[#0A1124] border border-blue-500/25 text-blue-200 hover:text-white">
           صفحة الدخول
@@ -140,35 +140,285 @@
       </div>
     </header>
 
-    <!-- إحصائيات سريعة -->
-    <section class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-      <div class="glass-card p-5">
-        <p class="text-xs text-[#8B9EC0]">طلبات بانتظار الموافقة</p>
-        <p id="statPending" class="text-3xl font-black text-amber-300 mt-1">0</p>
+    <!-- شريط التبويبات -->
+    <nav class="flex flex-wrap gap-2">
+      <button type="button" onclick="switchTab('cms')" id="tabBtn-cms" class="tab-btn active px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold border border-blue-500/20 bg-[#0A1124]/80 text-[#8B9EC0] flex items-center gap-2 transition-all">
+        <i data-lucide="layout-template" class="w-4 h-4"></i>
+        <span>إدارة البوابة الرئيسية</span>
+      </button>
+      <button type="button" onclick="switchTab('requests')" id="tabBtn-requests" class="tab-btn px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold border border-blue-500/20 bg-[#0A1124]/80 text-[#8B9EC0] flex items-center gap-2 transition-all">
+        <i data-lucide="bell" class="w-4 h-4"></i>
+        <span>طلبات الحسابات</span>
+        <span id="pendingBadge" class="hidden px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-400 text-slate-950">0</span>
+      </button>
+      <button type="button" onclick="switchTab('settings')" id="tabBtn-settings" class="tab-btn px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold border border-blue-500/20 bg-[#0A1124]/80 text-[#8B9EC0] flex items-center gap-2 transition-all">
+        <i data-lucide="settings" class="w-4 h-4"></i>
+        <span>الإعدادات الكاملة</span>
+      </button>
+    </nav>
+
+    <!-- ==================== التبويب 1: إدارة البوابة الرئيسية (CMS) ==================== -->
+    <section id="tabPanel-cms" class="space-y-6">
+      <!-- نصوص الهيرو -->
+      <div class="glass-card p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-blue-500/15 pb-3">
+          <h3 class="text-base font-black text-white flex items-center gap-2">
+            <i data-lucide="sparkles" class="w-4 h-4 text-blue-400"></i>
+            نصوص البداية (Hero)
+          </h3>
+          <button type="button" onclick="saveLandingContent()" class="btn-glow px-5 py-2 rounded-xl text-xs font-black text-white">
+            حفظ كل تعديلات البوابة
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-[#8B9EC0] mb-1">نص الشارة العلوية</label>
+            <input id="cmsBadge" type="text" class="input-field" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-[#8B9EC0] mb-1">رابط الصورة الرئيسية</label>
+            <input id="cmsHeroImage" type="url" placeholder="https://..." class="input-field" />
+          </div>
+          <div class="md:col-span-2">
+            <label class="block text-xs font-bold text-[#8B9EC0] mb-1">العنوان الرئيسي</label>
+            <input id="cmsHeroTitle" type="text" class="input-field" />
+          </div>
+          <div class="md:col-span-2">
+            <label class="block text-xs font-bold text-[#8B9EC0] mb-1">الوصف الرئيسي</label>
+            <textarea id="cmsHeroDesc" rows="2" class="input-field"></textarea>
+          </div>
+        </div>
       </div>
-      <div class="glass-card p-5">
-        <p class="text-xs text-[#8B9EC0]">الحسابات المعتمدة</p>
-        <p id="statApproved" class="text-3xl font-black text-emerald-300 mt-1">0</p>
+
+      <!-- إدارة الصور والفيديوهات -->
+      <div class="glass-card p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-blue-500/15 pb-3">
+          <h3 class="text-base font-black text-white flex items-center gap-2">
+            <i data-lucide="film" class="w-4 h-4 text-blue-400"></i>
+            معرض الصور والفيديوهات
+          </h3>
+          <span class="text-xs text-[#8B9EC0]">أضف رابط صورة أو فيديو وسيظهر مباشرة في البوابة</span>
+        </div>
+
+        <form onsubmit="addMediaItem(event)" class="grid grid-cols-1 md:grid-cols-12 gap-3 bg-[#060B17]/60 p-4 rounded-2xl border border-blue-500/15">
+          <div class="md:col-span-2">
+            <select id="newMediaType" class="input-field">
+              <option value="image">صورة</option>
+              <option value="video">فيديو</option>
+            </select>
+          </div>
+          <div class="md:col-span-3">
+            <input id="newMediaTitle" type="text" required placeholder="عنوان البطاقة" class="input-field" />
+          </div>
+          <div class="md:col-span-4">
+            <input id="newMediaUrl" type="text" required placeholder="رابط الصورة أو الفيديو (URL)" class="input-field" />
+          </div>
+          <div class="md:col-span-3">
+            <button type="submit" class="btn-glow w-full h-full py-2.5 rounded-xl text-xs font-black text-white">
+              + إضافة للمعرض
+            </button>
+          </div>
+          <div class="md:col-span-12">
+            <input id="newMediaDesc" type="text" placeholder="وصف مختصر أسفل الصورة أو الفيديو" class="input-field" />
+          </div>
+        </form>
+
+        <div id="cmsMediaList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
       </div>
-      <div class="glass-card p-5">
-        <p class="text-xs text-[#8B9EC0]">الحسابات المرفوضة</p>
-        <p id="statRejected" class="text-3xl font-black text-rose-300 mt-1">0</p>
+
+      <!-- إدارة مميزات المنصة والأيقونات -->
+      <div class="glass-card p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-blue-500/15 pb-3">
+          <h3 class="text-base font-black text-white flex items-center gap-2">
+            <i data-lucide="grid" class="w-4 h-4 text-blue-400"></i>
+            مميزات المنصة والأيقونات
+          </h3>
+        </div>
+
+        <form onsubmit="addFeatureItem(event)" class="grid grid-cols-1 md:grid-cols-12 gap-3 bg-[#060B17]/60 p-4 rounded-2xl border border-blue-500/15">
+          <div class="md:col-span-2">
+            <select id="newFeatureIcon" class="input-field">
+              <option value="users">أيقونة مجموعة</option>
+              <option value="activity">أيقونة قياسات</option>
+              <option value="pen-tool">أيقونة بوردة</option>
+              <option value="clipboard-list">أيقونة حضور</option>
+              <option value="shield-check">أيقونة درع</option>
+              <option value="trophy">أيقونة كأس</option>
+              <option value="brain">أيقونة ذهني</option>
+              <option value="video">أيقونة فيديو</option>
+            </select>
+          </div>
+          <div class="md:col-span-3">
+            <input id="newFeatureTitle" type="text" required placeholder="عنوان الميزة" class="input-field" />
+          </div>
+          <div class="md:col-span-5">
+            <input id="newFeatureDesc" type="text" required placeholder="وصف الميزة" class="input-field" />
+          </div>
+          <div class="md:col-span-2">
+            <button type="submit" class="btn-glow w-full h-full py-2.5 rounded-xl text-xs font-black text-white">
+              + إضافة ميزة
+            </button>
+          </div>
+        </form>
+
+        <div id="cmsFeaturesList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+      </div>
+
+      <!-- بيانات التواصل وخدمة العملاء -->
+      <div class="glass-card p-6 space-y-4">
+        <h3 class="text-base font-black text-white flex items-center gap-2 border-b border-blue-500/15 pb-3">
+          <i data-lucide="phone-call" class="w-4 h-4 text-blue-400"></i>
+          بيانات التواصل وخدمة العملاء
+        </h3>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-[#8B9EC0] mb-1">البريد الإلكتروني الأول</label>
+            <input id="cmsEmail1" type="email" class="input-field" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-[#8B9EC0] mb-1">البريد الإلكتروني الثاني</label>
+            <input id="cmsEmail2" type="email" class="input-field" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-[#8B9EC0] mb-1">رقم التليفون الأول</label>
+            <input id="cmsPhone1" type="text" dir="ltr" class="input-field text-right" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-[#8B9EC0] mb-1">رقم التليفون الثاني</label>
+            <input id="cmsPhone2" type="text" dir="ltr" class="input-field text-right" />
+          </div>
+          <div class="md:col-span-2">
+            <label class="block text-xs font-bold text-[#8B9EC0] mb-1">مواعيد العمل المتاحة</label>
+            <input id="cmsWorkHours" type="text" class="input-field" />
+          </div>
+        </div>
+
+        <div class="flex justify-end pt-2">
+          <button type="button" onclick="saveLandingContent()" class="btn-glow px-6 py-2.5 rounded-xl text-xs sm:text-sm font-black text-white">
+            حفظ كل تعديلات البوابة
+          </button>
+        </div>
       </div>
     </section>
 
-    <!-- طلبات إنشاء الحساب وإشعارات المالك -->
-    <section class="glass-card p-6 space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-blue-500/15 pb-3">
-        <div>
-          <h3 class="text-base font-black text-white">إشعارات وطلبات إنشاء الحساب</h3>
-          <p class="text-xs text-[#8B9EC0]">وافق على أي حساب جديد عشان يقدر يسجل دخول من صفحة auth-category.html</p>
+    <!-- ==================== التبويب 2: طلبات الحسابات ==================== -->
+    <section id="tabPanel-requests" class="hidden space-y-6">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="glass-card p-5">
+          <p class="text-xs text-[#8B9EC0]">طلبات بانتظار الموافقة</p>
+          <p id="statPending" class="text-3xl font-black text-amber-300 mt-1">0</p>
         </div>
-        <button type="button" onclick="renderRequests()" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-blue-500/15 border border-blue-400/30 text-blue-200">
-          تحديث القائمة
-        </button>
+        <div class="glass-card p-5">
+          <p class="text-xs text-[#8B9EC0]">الحسابات المعتمدة</p>
+          <p id="statApproved" class="text-3xl font-black text-emerald-300 mt-1">0</p>
+        </div>
+        <div class="glass-card p-5">
+          <p class="text-xs text-[#8B9EC0]">الحسابات المرفوضة</p>
+          <p id="statRejected" class="text-3xl font-black text-rose-300 mt-1">0</p>
+        </div>
       </div>
 
-      <div id="requestsList" class="space-y-3 text-xs sm:text-sm"></div>
+      <div class="glass-card p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-blue-500/15 pb-3">
+          <div>
+            <h3 class="text-base font-black text-white">إشعارات وطلبات إنشاء الحساب</h3>
+            <p class="text-xs text-[#8B9EC0]">وافق على أي حساب جديد عشان يقدر يسجل دخول فوراً.</p>
+          </div>
+          <button type="button" onclick="renderRequests()" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-blue-500/15 border border-blue-400/30 text-blue-200">
+            تحديث القائمة
+          </button>
+        </div>
+        <div id="requestsList" class="space-y-3 text-xs sm:text-sm"></div>
+      </div>
+    </section>
+
+    <!-- ==================== التبويب 3: الإعدادات الكاملة (Global Settings) ==================== -->
+    <section id="tabPanel-settings" class="hidden space-y-6">
+      <div class="glass-card p-6 space-y-5">
+        <h3 class="text-base font-black text-white border-b border-blue-500/15 pb-3 flex items-center gap-2">
+          <i data-lucide="sliders" class="w-4 h-4 text-blue-400"></i>
+          إعدادات تشغيل المنصة
+        </h3>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <label class="flex items-center justify-between gap-3 p-4 rounded-2xl bg-[#0A1124] border border-blue-500/15 cursor-pointer">
+            <div>
+              <p class="text-sm font-bold text-white">وضع الصيانة</p>
+              <p class="text-xs text-[#8B9EC0]">إخفاء البوابة مؤقتاً عن الزوار أثناء التحديثات.</p>
+            </div>
+            <input id="setMaintenance" type="checkbox" class="w-5 h-5 accent-blue-500" />
+          </label>
+
+          <label class="flex items-center justify-between gap-3 p-4 rounded-2xl bg-[#0A1124] border border-blue-500/15 cursor-pointer">
+            <div>
+              <p class="text-sm font-bold text-white">فتح التسجيل للمدربين الجدد</p>
+              <p class="text-xs text-[#8B9EC0]">السماح بإنشاء حسابات جديدة من صفحة الدخول.</p>
+            </div>
+            <input id="setAllowReg" type="checkbox" class="w-5 h-5 accent-blue-500" />
+          </label>
+
+          <label class="flex items-center justify-between gap-3 p-4 rounded-2xl bg-[#0A1124] border border-blue-500/15 cursor-pointer md:col-span-2">
+            <div>
+              <p class="text-sm font-bold text-white">الموافقة التلقائية على الحسابات</p>
+              <p class="text-xs text-[#8B9EC0]">لو مفعّل: المدرب يدخل فوراً. لو مقفول: ينتظر موافقتك في تبويب «طلبات الحسابات».</p>
+            </div>
+            <input id="setAutoApprove" type="checkbox" class="w-5 h-5 accent-blue-500" />
+          </label>
+
+          <div class="md:col-span-2">
+            <label class="block text-xs font-bold text-[#8B9EC0] mb-1">رسالة وضع الصيانة (تظهر للزوار عند التفعيل)</label>
+            <input id="setMaintenanceMsg" type="text" class="input-field" />
+          </div>
+        </div>
+
+        <div class="flex justify-end">
+          <button type="button" onclick="saveGlobalSettings()" class="btn-glow px-6 py-2.5 rounded-xl text-xs sm:text-sm font-black text-white">
+            حفظ إعدادات المنصة
+          </button>
+        </div>
+      </div>
+
+      <!-- أمان حساب المالك -->
+      <div class="glass-card p-6 space-y-4">
+        <h3 class="text-base font-black text-white border-b border-blue-500/15 pb-3 flex items-center gap-2">
+          <i data-lucide="key-round" class="w-4 h-4 text-blue-400"></i>
+          تغيير الرمز السري (PIN) وكلمة المرور
+        </h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-[#8B9EC0] mb-1">كلمة المرور الجديدة (اتركها فارغة إن لم ترغب بتغييرها)</label>
+            <input id="newOwnerPassword" type="password" class="input-field" placeholder="••••••••" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-[#8B9EC0] mb-1">الرمز السري (PIN) الجديد</label>
+            <input id="newOwnerPin" type="text" class="input-field" placeholder="مثال: GK2026" />
+          </div>
+        </div>
+        <div class="flex justify-end">
+          <button type="button" onclick="updateOwnerSecurity()" class="px-6 py-2.5 rounded-xl text-xs sm:text-sm font-black bg-indigo-600 hover:bg-indigo-500 text-white transition-colors">
+            تحديث بيانات الأمان
+          </button>
+        </div>
+      </div>
+
+      <!-- النسخ الاحتياطي -->
+      <div class="glass-card p-6 space-y-4">
+        <h3 class="text-base font-black text-white border-b border-blue-500/15 pb-3 flex items-center gap-2">
+          <i data-lucide="database" class="w-4 h-4 text-blue-400"></i>
+          النسخ الاحتياطي واستعادة البيانات (JSON)
+        </h3>
+        <div class="flex flex-wrap gap-3">
+          <button type="button" onclick="exportBackup()" class="px-5 py-2.5 rounded-xl text-xs font-bold bg-emerald-500/20 border border-emerald-400/35 text-emerald-200 hover:bg-emerald-500/30">
+            تصدير نسخة احتياطية
+          </button>
+          <label class="px-5 py-2.5 rounded-xl text-xs font-bold bg-blue-500/20 border border-blue-400/35 text-blue-200 hover:bg-blue-500/30 cursor-pointer">
+            استعادة من ملف JSON
+            <input type="file" accept=".json" onchange="importBackup(event)" class="hidden" />
+          </label>
+        </div>
+      </div>
     </section>
   </div>
 
@@ -178,6 +428,63 @@
     const OWNER_CRED_KEY = 'gk_owner_credentials_v1';
     const OWNER_SESSION_KEY = 'gk_owner_session_v1';
     const REQUESTS_KEY = 'gk_account_requests_v1';
+    const LANDING_CONTENT_KEY = 'gk_landing_content_v1';
+    const SETTINGS_KEY = 'gk_global_settings_v1';
+
+    const DEFAULT_LANDING_CONTENT = {
+      badge: 'النسخة العامة • رجالي ونسائي',
+      heroTitle: 'كل ما يحتاجه حارس المرمى والمدرب في مكان واحد',
+      heroDesc: 'استعرض الوحدات التدريبية المصورة، مقاطع الفيديو التحليلية، برامج القياس البدني، والبوردة التكتيكية، ثم ابدأ مباشرة بإنشاء حسابك أو تسجيل دخولك واختيار الفئة المناسبة.',
+      heroImage: 'https://placehold.co/800x520/0d152c/93c5fd?text=Goalkeeper+Training+Arena',
+      emails: ['support@gkpro-platform.com', 'cahmedali2010@gmail.com'],
+      phones: ['+20 100 000 0001', '+20 100 000 0002'],
+      workHours: 'متاح يومياً من 9 ص إلى 11 م',
+      media: [
+        {
+          type: 'image',
+          title: 'تمارين الارتداد والقفز',
+          desc: 'تطوير سرعة الاستجابة في الزوايا الضيقة وتقوية عضلات الدفع الجانبي.',
+          url: 'https://placehold.co/600x360/0f1d3d/60a5fa?text=Reflex+%26+Diving+Drills',
+        },
+        {
+          type: 'video',
+          title: 'فيديو: التعامل مع الكرات العرضية',
+          desc: 'توقيت الخروج الصحيح والتواصل مع خط الدفاع أثناء الركلات الركنية.',
+          url: 'https://placehold.co/600x360/0d152c/38bdf8?text=Video+Preview+%7C+Aerial+Balls',
+        },
+        {
+          type: 'video',
+          title: 'فيديو: مواجهة الانفرادات',
+          desc: 'تقليل زاوية التسديد وثبات القدمين حتى لحظة قرار المهاجم.',
+          url: 'https://placehold.co/600x360/0d152c/818cf8?text=Video+Preview+%7C+1v1+Situations',
+        },
+      ],
+      features: [
+        { icon: 'users', title: 'فئتان مستقلتان', desc: 'دعم كامل لفئتي الرجالي والنسائي مع تخصيص المحتوى.' },
+        { icon: 'activity', title: 'قياسات بدنية', desc: 'متابعة الوثب العمودي، السرعة، الرشاقة، وزمن رد الفعل.' },
+        { icon: 'pen-tool', title: 'بوردة تكتيكية', desc: 'رسم الوحدات التدريبية وتحريك العناصر وتصدير الصور.' },
+        { icon: 'clipboard-list', title: 'إدارة الحضور', desc: 'تسجيل الحضور والغياب والإصابات وملفات الحراس.' },
+      ],
+    };
+
+    const DEFAULT_SETTINGS = {
+      maintenanceMode: false,
+      allowRegistration: true,
+      autoApprove: false,
+      maintenanceMessage: 'المنصة قيد التحديث حالياً، سنعود خلال وقت قصير.',
+    };
+
+    let landingContent = loadJson(LANDING_CONTENT_KEY, DEFAULT_LANDING_CONTENT);
+    let globalSettings = loadJson(SETTINGS_KEY, DEFAULT_SETTINGS);
+
+    function loadJson(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : structuredClone(fallback);
+      } catch (_) {
+        return structuredClone(fallback);
+      }
+    }
 
     function showToast(message, type = 'success') {
       const container = document.getElementById('toastContainer');
@@ -195,12 +502,7 @@
     }
 
     function getOwnerCredentials() {
-      try {
-        const raw = localStorage.getItem(OWNER_CRED_KEY);
-        return raw ? JSON.parse(raw) : { email: OWNER_EMAIL, password: '', pin: DEFAULT_PIN };
-      } catch (_) {
-        return { email: OWNER_EMAIL, password: '', pin: DEFAULT_PIN };
-      }
+      return loadJson(OWNER_CRED_KEY, { email: OWNER_EMAIL, password: '', pin: DEFAULT_PIN });
     }
 
     function handleOwnerLogin(event) {
@@ -213,15 +515,12 @@
         showToast('هذا البريد غير مصرح له بالدخول كمالك.', 'error');
         return;
       }
-
       const creds = getOwnerCredentials();
       if (pin !== creds.pin) {
         showToast('الرمز السري (PIN) غير صحيح.', 'error');
         return;
       }
-
       if (!creds.password) {
-        // أول دخول: حفظ كلمة المرور التي اختارها المالك
         localStorage.setItem(OWNER_CRED_KEY, JSON.stringify({ email: OWNER_EMAIL, password, pin: creds.pin }));
         showToast('تم تفعيل حساب المالك وحفظ كلمة المرور بنجاح!');
       } else if (creds.password !== password) {
@@ -237,6 +536,8 @@
       document.getElementById('ownerLoginView').classList.add('hidden');
       document.getElementById('ownerDashboardView').classList.remove('hidden');
       document.getElementById('loggedOwnerLabel').textContent = `مسجل كمالك: ${OWNER_EMAIL}`;
+      hydrateCmsForm();
+      hydrateSettingsForm();
       renderRequests();
       lucide.createIcons();
     }
@@ -248,13 +549,134 @@
       showToast('تم تسجيل الخروج من لوحة المالك.');
     }
 
-    function getRequests() {
-      try {
-        const raw = localStorage.getItem(REQUESTS_KEY);
-        return raw ? JSON.parse(raw) : [];
-      } catch (_) {
-        return [];
+    function switchTab(tab) {
+      ['cms', 'requests', 'settings'].forEach(name => {
+        document.getElementById(`tabPanel-${name}`).classList.toggle('hidden', name !== tab);
+        document.getElementById(`tabBtn-${name}`).classList.toggle('active', name === tab);
+      });
+      lucide.createIcons();
+    }
+
+    // ==================== CMS Logic ====================
+    function hydrateCmsForm() {
+      document.getElementById('cmsBadge').value = landingContent.badge || '';
+      document.getElementById('cmsHeroTitle').value = landingContent.heroTitle || '';
+      document.getElementById('cmsHeroDesc').value = landingContent.heroDesc || '';
+      document.getElementById('cmsHeroImage').value = landingContent.heroImage || '';
+      document.getElementById('cmsEmail1').value = landingContent.emails?.[0] || '';
+      document.getElementById('cmsEmail2').value = landingContent.emails?.[1] || '';
+      document.getElementById('cmsPhone1').value = landingContent.phones?.[0] || '';
+      document.getElementById('cmsPhone2').value = landingContent.phones?.[1] || '';
+      document.getElementById('cmsWorkHours').value = landingContent.workHours || '';
+      renderMediaList();
+      renderFeaturesList();
+    }
+
+    function renderMediaList() {
+      const container = document.getElementById('cmsMediaList');
+      const media = landingContent.media || [];
+      if (!media.length) {
+        container.innerHTML = '<div class="col-span-full text-center text-xs text-[#8B9EC0] py-4">لا توجد صور أو فيديوهات حالياً.</div>';
+        return;
       }
+      container.innerHTML = media.map((item, idx) => `
+        <div class="rounded-2xl bg-[#0A1124] border border-blue-500/15 p-4 flex flex-col justify-between gap-3">
+          <div class="space-y-1.5">
+            <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold ${item.type === 'video' ? 'bg-indigo-500/20 text-indigo-300' : 'bg-blue-500/20 text-blue-300'}">
+              ${item.type === 'video' ? 'فيديو' : 'صورة'}
+            </span>
+            <p class="text-sm font-bold text-white">${item.title}</p>
+            <p class="text-xs text-[#8B9EC0] line-clamp-2">${item.desc || ''}</p>
+            <p class="text-[11px] text-blue-300 truncate" dir="ltr">${item.url}</p>
+          </div>
+          <button type="button" onclick="deleteMediaItem(${idx})" class="self-end px-3 py-1 rounded-lg text-[11px] font-bold bg-rose-500/15 text-rose-300 hover:bg-rose-500/25">
+            حذف
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function addMediaItem(event) {
+      event.preventDefault();
+      landingContent.media = landingContent.media || [];
+      landingContent.media.unshift({
+        type: document.getElementById('newMediaType').value,
+        title: document.getElementById('newMediaTitle').value.trim(),
+        url: document.getElementById('newMediaUrl').value.trim(),
+        desc: document.getElementById('newMediaDesc').value.trim(),
+      });
+      event.target.reset();
+      saveLandingContent();
+      renderMediaList();
+    }
+
+    function deleteMediaItem(index) {
+      landingContent.media.splice(index, 1);
+      saveLandingContent();
+      renderMediaList();
+    }
+
+    function renderFeaturesList() {
+      const container = document.getElementById('cmsFeaturesList');
+      const features = landingContent.features || [];
+      container.innerHTML = features.map((item, idx) => `
+        <div class="rounded-2xl bg-[#0A1124] border border-blue-500/15 p-4 flex flex-col justify-between gap-3">
+          <div class="space-y-1.5">
+            <div class="w-8 h-8 rounded-lg bg-blue-500/20 text-blue-300 flex items-center justify-center">
+              <i data-lucide="${item.icon || 'sparkles'}" class="w-4 h-4"></i>
+            </div>
+            <p class="text-sm font-bold text-white">${item.title}</p>
+            <p class="text-xs text-[#8B9EC0]">${item.desc}</p>
+          </div>
+          <button type="button" onclick="deleteFeatureItem(${idx})" class="self-end px-3 py-1 rounded-lg text-[11px] font-bold bg-rose-500/15 text-rose-300 hover:bg-rose-500/25">
+            حذف
+          </button>
+        </div>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    function addFeatureItem(event) {
+      event.preventDefault();
+      landingContent.features = landingContent.features || [];
+      landingContent.features.push({
+        icon: document.getElementById('newFeatureIcon').value,
+        title: document.getElementById('newFeatureTitle').value.trim(),
+        desc: document.getElementById('newFeatureDesc').value.trim(),
+      });
+      event.target.reset();
+      saveLandingContent();
+      renderFeaturesList();
+    }
+
+    function deleteFeatureItem(index) {
+      landingContent.features.splice(index, 1);
+      saveLandingContent();
+      renderFeaturesList();
+    }
+
+    function saveLandingContent() {
+      landingContent.badge = document.getElementById('cmsBadge').value.trim();
+      landingContent.heroTitle = document.getElementById('cmsHeroTitle').value.trim();
+      landingContent.heroDesc = document.getElementById('cmsHeroDesc').value.trim();
+      landingContent.heroImage = document.getElementById('cmsHeroImage').value.trim();
+      landingContent.emails = [
+        document.getElementById('cmsEmail1').value.trim(),
+        document.getElementById('cmsEmail2').value.trim(),
+      ].filter(Boolean);
+      landingContent.phones = [
+        document.getElementById('cmsPhone1').value.trim(),
+        document.getElementById('cmsPhone2').value.trim(),
+      ].filter(Boolean);
+      landingContent.workHours = document.getElementById('cmsWorkHours').value.trim();
+
+      localStorage.setItem(LANDING_CONTENT_KEY, JSON.stringify(landingContent));
+      showToast('تم حفظ تعديلات البوابة الرئيسية بنجاح!');
+    }
+
+    // ==================== Requests Logic ====================
+    function getRequests() {
+      return loadJson(REQUESTS_KEY, []);
     }
 
     function updateRequestStatus(email, status) {
@@ -263,7 +685,7 @@
       );
       localStorage.setItem(REQUESTS_KEY, JSON.stringify(list));
       renderRequests();
-      showToast(status === 'approved' ? `تمت الموافقة على ${email}` : `تم رفض ${email}`);
+      showToast(status === 'approved' ? `تمت الموافقة على ${email}` : `تم تحديث حالة ${email}`);
     }
 
     function renderRequests() {
@@ -275,6 +697,10 @@
       document.getElementById('statPending').textContent = pending;
       document.getElementById('statApproved').textContent = approved;
       document.getElementById('statRejected').textContent = rejected;
+
+      const badge = document.getElementById('pendingBadge');
+      badge.textContent = pending;
+      badge.classList.toggle('hidden', pending === 0);
 
       const container = document.getElementById('requestsList');
       if (!list.length) {
@@ -310,6 +736,89 @@
           </div>
         `;
       }).join('');
+    }
+
+    // ==================== Settings & Security ====================
+    function hydrateSettingsForm() {
+      document.getElementById('setMaintenance').checked = !!globalSettings.maintenanceMode;
+      document.getElementById('setAllowReg').checked = globalSettings.allowRegistration !== false;
+      document.getElementById('setAutoApprove').checked = !!globalSettings.autoApprove;
+      document.getElementById('setMaintenanceMsg').value = globalSettings.maintenanceMessage || '';
+      document.getElementById('newOwnerPin').value = getOwnerCredentials().pin || DEFAULT_PIN;
+    }
+
+    function saveGlobalSettings() {
+      globalSettings = {
+        maintenanceMode: document.getElementById('setMaintenance').checked,
+        allowRegistration: document.getElementById('setAllowReg').checked,
+        autoApprove: document.getElementById('setAutoApprove').checked,
+        maintenanceMessage: document.getElementById('setMaintenanceMsg').value.trim(),
+      };
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(globalSettings));
+      showToast('تم حفظ إعدادات المنصة العامة بنجاح!');
+    }
+
+    function updateOwnerSecurity() {
+      const creds = getOwnerCredentials();
+      const newPassword = document.getElementById('newOwnerPassword').value.trim();
+      const newPin = document.getElementById('newOwnerPin').value.trim();
+      if (!newPin) {
+        showToast('الرمز السري (PIN) لا يمكن أن يكون فارغاً.', 'error');
+        return;
+      }
+      localStorage.setItem(OWNER_CRED_KEY, JSON.stringify({
+        email: OWNER_EMAIL,
+        password: newPassword || creds.password,
+        pin: newPin,
+      }));
+      document.getElementById('newOwnerPassword').value = '';
+      showToast('تم تحديث بيانات أمان المالك بنجاح!');
+    }
+
+    function exportBackup() {
+      const payload = {
+        landingContent,
+        globalSettings,
+        requests: getRequests(),
+        exportedAt: new Date().toISOString(),
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `gkpro-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('تم تنزيل النسخة الاحتياطية بنجاح.');
+    }
+
+    function importBackup(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          if (data.landingContent) {
+            landingContent = data.landingContent;
+            localStorage.setItem(LANDING_CONTENT_KEY, JSON.stringify(landingContent));
+          }
+          if (data.globalSettings) {
+            globalSettings = data.globalSettings;
+            localStorage.setItem(SETTINGS_KEY, JSON.stringify(globalSettings));
+          }
+          if (Array.isArray(data.requests)) {
+            localStorage.setItem(REQUESTS_KEY, JSON.stringify(data.requests));
+          }
+          hydrateCmsForm();
+          hydrateSettingsForm();
+          renderRequests();
+          showToast('تمت استعادة النسخة الاحتياطية بنجاح!');
+        } catch (_) {
+          showToast('الملف غير صالح للاستعادة.', 'error');
+        }
+      };
+      reader.readAsText(file);
     }
 
     window.addEventListener('DOMContentLoaded', () => {

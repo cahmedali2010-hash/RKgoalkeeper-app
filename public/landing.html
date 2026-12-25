@@ -121,14 +121,14 @@
     <!-- قسم البداية (Hero) -->
     <section class="glass-card p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
       <div class="lg:col-span-7 space-y-5">
-        <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold bg-blue-500/15 border border-blue-400/30 text-blue-300">
+        <span id="heroBadge" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold bg-blue-500/15 border border-blue-400/30 text-blue-300">
           <i data-lucide="shield-check" class="w-4 h-4"></i>
           النسخة العامة • رجالي ونسائي
         </span>
-        <h1 class="text-3xl sm:text-5xl font-black text-white leading-tight">
+        <h1 id="heroTitle" class="text-3xl sm:text-5xl font-black text-white leading-tight">
           كل ما يحتاجه حارس المرمى والمدرب في مكان واحد
         </h1>
-        <p class="text-sm sm:text-base text-[#8B9EC0] leading-relaxed">
+        <p id="heroDesc" class="text-sm sm:text-base text-[#8B9EC0] leading-relaxed">
           استعرض الوحدات التدريبية المصورة، مقاطع الفيديو التحليلية، برامج القياس البدني، والبوردة التكتيكية، ثم ابدأ مباشرة بإنشاء حسابك أو تسجيل دخولك واختيار الفئة المناسبة.
         </p>
         <div class="flex flex-wrap items-center gap-3 pt-2">
@@ -149,6 +149,7 @@
       <div class="lg:col-span-5">
         <div class="relative rounded-2xl overflow-hidden border border-blue-400/25 bg-[#0A1124]">
           <img
+            id="heroImage"
             src="https://placehold.co/800x520/0d152c/93c5fd?text=Goalkeeper+Training+Arena"
             onerror="this.src='https://placehold.co/800x520/0d152c/60a5fa?text=GK+Pro'"
             alt="صورة تدريبات حراس المرمى"
@@ -171,7 +172,7 @@
         </div>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div id="galleryGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         <!-- بطاقة صورة 1 -->
         <article class="glass-card overflow-hidden flex flex-col">
           <img
@@ -269,7 +270,7 @@
           <h2 class="text-xl sm:text-2xl font-black text-white">التواصل وخدمة العملاء</h2>
           <p class="text-xs sm:text-sm text-[#8B9EC0] mt-1">قنوات الدعم الفني والاستفسارات الرسمية للمنصة.</p>
         </div>
-        <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">
+        <span id="contactWorkHours" class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">
           متاح يومياً من 9 ص إلى 11 م
         </span>
       </div>
@@ -281,11 +282,11 @@
             <i data-lucide="mail" class="w-4 h-4"></i>
             <span>البريد الإلكتروني</span>
           </div>
-          <div class="space-y-1.5 text-slate-200">
+          <div id="contactEmailsList" class="space-y-1.5 text-slate-200">
             <p>support@gkpro-platform.com</p>
             <p>cahmedali2010@gmail.com</p>
           </div>
-          <button type="button" onclick="copyText('support@gkpro-platform.com')" class="text-xs font-bold text-blue-400 hover:text-blue-200">
+          <button type="button" onclick="copyText(primaryEmail)" class="text-xs font-bold text-blue-400 hover:text-blue-200">
             نسخ البريد الرئيسي
           </button>
         </div>
@@ -296,11 +297,11 @@
             <i data-lucide="phone-call" class="w-4 h-4"></i>
             <span>أرقام التليفونات</span>
           </div>
-          <div class="space-y-1.5 text-slate-200" dir="ltr">
+          <div id="contactPhonesList" class="space-y-1.5 text-slate-200" dir="ltr">
             <p class="text-right">+20 100 000 0001</p>
             <p class="text-right">+20 100 000 0002</p>
           </div>
-          <button type="button" onclick="copyText('+201000000001')" class="text-xs font-bold text-blue-400 hover:text-blue-200">
+          <button type="button" onclick="copyText(primaryPhone)" class="text-xs font-bold text-blue-400 hover:text-blue-200">
             نسخ رقم خدمة العملاء
           </button>
         </div>
@@ -346,6 +347,100 @@
   </footer>
 
   <script>
+    const LANDING_CONTENT_KEY = 'gk_landing_content_v1';
+    const SETTINGS_KEY = 'gk_global_settings_v1';
+    let primaryEmail = 'support@gkpro-platform.com';
+    let primaryPhone = '+201000000001';
+
+    function applyOwnerSettingsAndContent() {
+      // 1) التحقق من وضع الصيانة من إعدادات المالك
+      try {
+        const rawSettings = localStorage.getItem(SETTINGS_KEY);
+        if (rawSettings) {
+          const settings = JSON.parse(rawSettings);
+          if (settings.maintenanceMode) {
+            const msg = settings.maintenanceMessage || 'المنصة قيد التحديث حالياً، سنعود خلال وقت قصير.';
+            document.body.innerHTML = `
+              <div class="min-h-screen w-full flex items-center justify-center p-6 text-center bg-[#060B17] text-white" dir="rtl">
+                <div class="glass-card max-w-md p-8 space-y-4">
+                  <div class="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center font-black text-xl">GK</div>
+                  <h1 class="text-2xl font-black">وضع الصيانة</h1>
+                  <p class="text-sm text-[#8B9EC0] leading-relaxed">${msg}</p>
+                  <a href="./owner.html" class="inline-block text-xs text-blue-400/70 hover:text-blue-300 mt-4">دخول الإدارة</a>
+                </div>
+              </div>
+            `;
+            return;
+          }
+        }
+      } catch (_) {}
+
+      // 2) تطبيق محتوى البوابة المحفوظ من لوحة المالك
+      try {
+        const rawContent = localStorage.getItem(LANDING_CONTENT_KEY);
+        if (!rawContent) return;
+        const data = JSON.parse(rawContent);
+
+        if (data.badge) {
+          document.getElementById('heroBadge').innerHTML = `<i data-lucide="shield-check" class="w-4 h-4"></i>${data.badge}`;
+        }
+        if (data.heroTitle) document.getElementById('heroTitle').textContent = data.heroTitle;
+        if (data.heroDesc) document.getElementById('heroDesc').textContent = data.heroDesc;
+        if (data.heroImage) document.getElementById('heroImage').src = data.heroImage;
+        if (data.workHours) document.getElementById('contactWorkHours').textContent = data.workHours;
+
+        if (Array.isArray(data.emails) && data.emails.length) {
+          primaryEmail = data.emails[0];
+          document.getElementById('contactEmailsList').innerHTML = data.emails.map(e => `<p>${e}</p>`).join('');
+        }
+        if (Array.isArray(data.phones) && data.phones.length) {
+          primaryPhone = data.phones[0].replace(/\s+/g, '');
+          document.getElementById('contactPhonesList').innerHTML = data.phones.map(p => `<p class="text-right">${p}</p>`).join('');
+        }
+
+        if (Array.isArray(data.media) && data.media.length) {
+          document.getElementById('galleryGrid').innerHTML = data.media.map(item => {
+            if (item.type === 'video') {
+              return `
+                <article class="glass-card overflow-hidden flex flex-col">
+                  <div class="relative h-48 bg-[#0A1124] flex items-center justify-center border-b border-blue-500/15">
+                    <video controls preload="metadata" src="${item.url}" poster="https://placehold.co/600x360/0d152c/38bdf8?text=Video" class="w-full h-full object-cover"></video>
+                  </div>
+                  <div class="p-5 space-y-2 flex-1">
+                    <h3 class="text-base font-extrabold text-white">${item.title}</h3>
+                    <p class="text-xs text-[#8B9EC0] leading-relaxed">${item.desc || ''}</p>
+                  </div>
+                </article>
+              `;
+            }
+            return `
+              <article class="glass-card overflow-hidden flex flex-col">
+                <img src="${item.url}" onerror="this.src='https://placehold.co/600x360/0f1d3d/93c5fd?text=GK+Photo'" alt="${item.title}" class="w-full h-48 object-cover" />
+                <div class="p-5 space-y-2 flex-1">
+                  <h3 class="text-base font-extrabold text-white">${item.title}</h3>
+                  <p class="text-xs text-[#8B9EC0] leading-relaxed">${item.desc || ''}</p>
+                </div>
+              </article>
+            `;
+          }).join('');
+        }
+
+        if (Array.isArray(data.features) && data.features.length) {
+          document.getElementById('features').innerHTML = data.features.map(f => `
+            <div class="glass-card p-5 space-y-2">
+              <div class="w-10 h-10 rounded-xl bg-blue-500/20 text-blue-300 flex items-center justify-center">
+                <i data-lucide="${f.icon || 'sparkles'}" class="w-5 h-5"></i>
+              </div>
+              <h3 class="text-sm font-black text-white">${f.title}</h3>
+              <p class="text-xs text-[#8B9EC0] leading-relaxed">${f.desc}</p>
+            </div>
+          `).join('');
+        }
+
+        lucide.createIcons();
+      } catch (_) {}
+    }
+
     function showToast(message) {
       const container = document.getElementById('toastContainer');
       const el = document.createElement('div');
@@ -395,6 +490,7 @@
     }
 
     window.addEventListener('DOMContentLoaded', () => {
+      applyOwnerSettingsAndContent();
       lucide.createIcons();
     });
   </script>
